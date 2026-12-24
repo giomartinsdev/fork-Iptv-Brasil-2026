@@ -22,10 +22,11 @@ random.seed()  # amostra rotativa a cada run
 allu = set()
 for f in glob.glob(f'{DATA}/movies/*.json') + glob.glob(f'{DATA}/live/*.json'):
     for it in json.load(open(f)):
-        if it.get('u'): allu.add(it['u'])
+        for v in [it] + it.get('q', []):
+            if v.get('u'): allu.add(v['u'])
 for f in glob.glob(f'{DATA}/series/*.json'):
     for t in json.load(open(f)):
-        for e in t.get('eps', []):
+        for e in t.get('eps', []) + [e for v in t.get('v', []) for e in v.get('eps', [])]:
             if e.get('u'): allu.add(e['u'])
 
 nonbig = [u for u in allu if urlparse(u).netloc != BIG]

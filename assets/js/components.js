@@ -4,7 +4,7 @@ import { el, enc, escapeHtml, cleanTitle, yearOf, imgSrc, getJSON, debounce } fr
 import { I } from './icons.js';
 import { poster } from './ui.js';
 import { fillEpgNow } from './epg.js';
-import { isFav, toggleFav, conts } from './store.js';
+import { isFav, toggleFav, keyOf, conts } from './store.js';
 import { playNow } from './player.js';
 import { openMovie, openSerie } from './modals.js';
 
@@ -22,7 +22,7 @@ export function card(item, kind) {
   // kind: 'movie' | 'serie' | 'channel'
   const c = el('div', 'card' + (kind === 'channel' ? ' chan' : ''));
   const title = item.t || item.name || '';
-  const key = (kind[0]) + ':' + (item.slug || '') + ':' + title;
+  const key = keyOf(item, kind);
   const p = poster(item.l, title);
   if (kind === 'channel') p.insertAdjacentHTML('beforeend', `<span class="live-tag"><i></i>AO VIVO</span>`);
   else {

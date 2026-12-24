@@ -21,7 +21,12 @@ export const enc = encodeURIComponent;
 export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 export const yearOf = s => { const m = String(s).match(/\b(19|20)\d{2}\b/); return m ? m[0] : ''; };
-export const cleanTitle = s => String(s).replace(/\b(19|20)\d{2}\b/g, '').replace(/\[[^\]]*\]|\((?:\s*\))?/g, '').replace(/\s{2,}/g, ' ').trim() || String(s);
+// nome p/ exibir: tira o ano e as etiquetas de versão ([L], [HDR]…), mas mantém parênteses e
+// colchetes que são do título: "(Des)controle", "[REC]", "It [Parte 2]"
+const TITLE_TAG = /[[{]\s*(?:l|leg|legendado|dub|dublado|mex|espanhol|esp|pt|pt-pt|usa|col|ven|lib|4k|hdr|hybrid|dv|lan[çc]amento|corte do diretor|vers[ãa]o estendida|preto e branco|op[çc][ãa]o 0?2|vhs special edition)\s*[\]}[]|\(\s*(?:dublado|legendado)\s*\)/gi;
+export const cleanTitle = s => String(s).replace(TITLE_TAG, ' ').replace(/\(\s*(?:19|20)\d{2}\s*\)|\b(?:19|20)\d{2}\b/g,
+    (y, at) => (at === 0 || +y > new Date().getFullYear() + 1) ? y : ' ')   // "1964 O Brasil…" e "Blade Runner 2049" são título
+  .replace(/\s{2,}/g, ' ').replace(/^[\s\-–]+|[\s\-–]+$/g, '') || String(s);
 
 export function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

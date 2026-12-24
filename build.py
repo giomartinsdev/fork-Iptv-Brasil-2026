@@ -128,11 +128,13 @@ def tmdb_enrich(movies, series, key):
         used.setdefault(T.stem(it['l']), set()).add(T.norm(q_clean(it['t'])))
     pending, sure, unsure = [], [], []
     for it, k in items:
+        it['_p'] = T.stem(it['l'])          # a capa da lista ajuda a juntar versões (scripts/versions.py)
         r = cache.get(T.cache_key(k, it['t'], it['l']))
         (pending if r is None else unsure if r.get('x') else sure).append((it, k, r))
     # capa que já é, com certeza, de outro título não serve p/ um título sem certeza
     taken = {T.stem(it['l']) for it, k, r in sure if T.stem(it['l']) == T.stem(r.get('l'))}
     for it, k, r in sure:
+        it['_id'] = r.get('id')
         if r.get('l'): it['l'] = r['l']
         for f in 'bor':
             if r.get(f): it[f] = r[f]
@@ -282,6 +284,18 @@ for fn in live_files:
 # ---------- Optional TMDB enrichment ----------
 tmdb_enrich(movies, series, os.environ.get('TMDB_KEY'))
 
+# ---------- Versões (dublado, legendado, 4K/HDR…) num card só ----------
+from versions import merge as merge_versions      # scripts/ já está no sys.path (tmdb_enrich)
+for d in series.values():
+    for t in d['titles'].values():
+        t['eps'].sort(key=lambda x: (x['s'], x['e']))
+cards, search_movies = merge_versions({cs: d['items'] for cs, d in movies.items()}, 'movie')
+for cs, d in movies.items():
+    d['items'] = cards[cs]
+cards, search_series = merge_versions({cs: list(d['titles'].values()) for cs, d in series.items()}, 'serie')
+for cs, d in series.items():
+    d['titles'] = cards[cs]
+
 # ---------- Write output ----------
 os.makedirs(out, exist_ok=True)
 for sub in ('movies', 'series', 'live'):
@@ -302,11 +316,9 @@ for cs, d in movies.items():
     prev_movies[cs] = d['items'][:20]
 
 for cs, d in series.items():
-    titles = list(d['titles'].values())
+    titles = d['titles']
     if not titles:
         continue
-    for t in titles:
-        t['eps'].sort(key=lambda x: (x['s'], x['e']))
     titles.sort(key=lambda x: x['t'].lower())
     write(os.path.join(out, 'series', cs + '.json'), titles)
     catalog['series'].append({'slug': cs, 'label': d['label'], 'count': len(titles)})
@@ -372,19 +384,13 @@ hero_cat = next((c for c in catalog['movies'] if 'lan' in c['label'].lower()), N
 if hero_cat:
     for m in [m for m in movies[hero_cat['slug']]['items'] if m['l'] or m.get('b')][:10]:
         home['hero'].append({'t': m['t'], 'l': m['l'], 'u': m['u'],
-                             'b': m.get('b'), 'o': m.get('o'), 'r': m.get('r'),
+                             'b': m.get('b'), 'o': m.get('o'), 'r': m.get('r'), 'q': m.get('q'),
                              'slug': hero_cat['slug'], 'type': 'movie'})
 write(os.path.join(out, 'home.json'), home)
 
 # ---------- search.json: lightweight global title index ----------
 # entry = [title, type('m'|'s'|'l'), slug]
-search = []
-for cs, d in movies.items():
-    for it in d['items']:
-        search.append([it['t'], 'm', cs])
-for cs, d in series.items():
-    for base in d['titles']:
-        search.append([base, 's', cs])
+search = [[t, 'm', cs] for t, cs in search_movies] + [[t, 's', cs] for t, cs in search_series]
 for cs, d in live.items():
     for it in d['items']:
         search.append([it['t'], 'l', cs])

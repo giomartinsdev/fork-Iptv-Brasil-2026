@@ -13,6 +13,12 @@ const ACCT = 'mobtv-acct', SYNC = '/api/sync';
 export function favs() { return LS.get(FAV, {}); }
 function favRm() { return LS.get(FAVRM, {}); }
 export function isFav(k) { return !!favs()[k]; }
+// chave do título; se uma versão dele ([L], [HDR]…) já era favorita, usa a chave dela
+export function keyOf(item, kind) {
+  const pre = kind[0] + ':' + (item.slug || '') + ':', main = pre + (item.t || item.name || '');
+  const old = (item.q || item.v || []).find(v => v.t && isFav(pre + v.t));
+  return old && !isFav(main) ? pre + old.t : main;
+}
 export function toggleFav(item) {
   const m = favs(), rm = favRm(), t = Date.now();
   if (m[item.key]) { delete m[item.key]; rm[item.key] = t; toast('Removido dos favoritos'); }

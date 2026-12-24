@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
 
       - name: Testes da busca
-        run: python3 scripts/test_tmdb_match.py
+        run: python3 scripts/test_tmdb_match.py && python3 scripts/test_versions.py
 
       - name: Conferir capas e reconstruir o catálogo
         env:
