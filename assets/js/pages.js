@@ -1,0 +1,217 @@
+/* ===================== MobTV · páginas (home, browse, categoria, favoritos) ===================== */
+'use strict';
+import { el, escapeHtml, getJSON, yearOf, toast } from './core.js';
+import { I } from './icons.js';
+import { skRail, skGrid, prettyLabel, errorBox, emptyBox, footer } from './ui.js';
+import { card, rail, rowBlock, hero, kindOf, loadCat } from './components.js';
+import { whenVisible } from './observe.js';
+import { favs, conts, syncCode, newCode, fmtCode, syncNow, syncOff, setAcctCode } from './store.js';
+import { playNow } from './player.js';
+import { render } from './main.js';
+
+// caches de catálogo/home (evitam re-await; o getJSON já tem cache de rede)
+let CATALOG = null, HOME = null;
+
+export async function viewHome(app) {
+  const wrap = el('div');
+  const rows = el('div', 'rows');
+  // placeholder while home loads
+  const skHero = el('section', 'hero'); skHero.innerHTML = `<div class="hero-bg"><div class="hero-art sk" style="width:100%;height:100%"></div></div>`;
+  wrap.append(skHero, rows); app.appendChild(wrap);
+  for (let i = 0; i < 3; i++) rows.appendChild((() => { const row = el('div', 'row'); row.innerHTML = `<div class="row-head"><div class="sk sk-line" style="width:180px;height:18px"></div></div>`; row.appendChild(skRail()); return row; })());
+
+  let H;
+  try { H = HOME || (HOME = await getJSON('home.json')); }
+  catch { rows.innerHTML = ''; rows.appendChild(errorBox('Não foi possível carregar o catálogo.')); return; }
+
+  wrap.innerHTML = '';
+  if (H.hero?.length) wrap.appendChild(hero(H.hero));
+  const rs = el('div', 'rows'); wrap.appendChild(rs);
+
+  // Ao vivo agora (primeiro trilho de canais)
+  if (H.rails_live?.[0]) rs.appendChild(rowBlock('Ao vivo agora', H.rails_live[0].items, 'channel', '#/live'));
+  // Filmes
+  (H.rails_movies || []).forEach(r => rs.appendChild(rowBlock(prettyLabel(r.label), r.items, 'movie', '#/cat/movies/' + r.slug)));
+  // Séries
+  (H.rails_series || []).forEach(r => rs.appendChild(rowBlock('Séries · ' + prettyLabel(r.label), r.items, 'serie', '#/cat/series/' + r.slug)));
+  // Mais canais
+  (H.rails_live || []).slice(1).forEach(r => rs.appendChild(rowBlock(prettyLabel(r.label), r.items, 'channel', '#/cat/live/' + r.slug)));
+
+  wrap.appendChild(footer());
+}
+
+/* ----- browse (lista de categorias de um tipo) ----- */
+export async function viewBrowse(app, type) {
+  const titles = { live: 'Ao Vivo', movies: 'Filmes', series: 'Séries' };
+  const page = el('div', 'page');
+  page.innerHTML = `<h1 class="page-h">${titles[type]}</h1><p class="page-sub">Carregando categorias…</p>`;
+  app.appendChild(page);
+  try { CATALOG = CATALOG || await getJSON('catalog.json'); } catch { page.appendChild(errorBox('Falha ao carregar.')); return; }
+  const cats = CATALOG[type] || [];
+  page.querySelector('.page-sub').textContent = `${cats.length} categorias · ${cats.reduce((a, c) => a + c.count, 0).toLocaleString('pt-BR')} títulos`;
+  // Seletor de países (só na aba Ao Vivo): cada país é uma categoria live _country_<cc>.
+  if (type === 'live' && Array.isArray(CATALOG.countries) && CATALOG.countries.length) {
+    const cbar = el('div', 'country-bar');
+    cbar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 22px';
+    cbar.innerHTML = '<span style="opacity:.6;font-size:14px;margin-right:2px">Escolha o país:</span>' +
+      CATALOG.countries.map(c =>
+        `<a href="#/cat/live/${c.slug}" style="padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font-size:14px;text-decoration:none;white-space:nowrap">${escapeHtml(c.label)} <span style="opacity:.55">${c.count}</span></a>`
+      ).join('');
+    page.appendChild(cbar);
+  }
+  for (const cat of cats) {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="row-head"><h2>${escapeHtml(prettyLabel(cat.label))}</h2><a class="more" href="#/cat/${type}/${cat.slug}">Ver tudo (${cat.count}) ${I.chevR}</a></div>`;
+    const holder = el('div'); holder.appendChild(skRail()); row.appendChild(holder); page.appendChild(row);
+    whenVisible(row, () => loadCat(type, cat.slug).then(items => {
+      holder.innerHTML = '';
+      holder.appendChild(rail(items.slice(0, 18), kindOf(type)));
+    }).catch(() => holder.remove()));
+  }
+  app.appendChild(footer());
+}
+
+/* ----- grade de categoria (todos os itens, paginado) ----- */
+export async function viewCat(app, type, slug) {
+  CATALOG = CATALOG || await getJSON('catalog.json').catch(() => null);
+  const meta = CATALOG?.[type]?.find(c => c.slug === slug) || CATALOG?.countries?.find(c => c.slug === slug);
+  const page = el('div', 'page');
+  page.innerHTML = `<h1 class="page-h">${escapeHtml(prettyLabel(meta?.label || slug))}</h1><p class="page-sub">Carregando…</p>`;
+  const skeleton = skGrid(18, type === 'live');
+  page.appendChild(skeleton);
+  app.appendChild(page);
+  let items;
+  try { items = await loadCat(type, slug); } catch { skeleton.remove(); page.appendChild(errorBox('Categoria indisponível.')); return; }
+  skeleton.remove();
+  page.querySelector('.page-sub').textContent = `${items.length.toLocaleString('pt-BR')} títulos`;
+  const kind = kindOf(type);
+
+  let view = items.slice();
+  const grid = el('div', 'grid' + (type === 'live' ? ' chan' : ''));
+  const more = el('button', 'load-more', 'Carregar mais');
+  let shown = 0; const STEP = 60;
+  function paint() {
+    view.slice(shown, shown + STEP).forEach(it => grid.appendChild(card(it, kind)));
+    shown += STEP;
+    more.style.display = shown >= view.length ? 'none' : 'block';
+  }
+  function repaint() { grid.innerHTML = ''; shown = 0; paint(); }
+
+  // barra de filtros (ano/nota só fazem sentido pra filmes/séries)
+  if (type !== 'live') {
+    const years = [...new Set(items.map(it => yearOf(it.t)).filter(Boolean))].sort((a, b) => b - a);
+    const bar = el('div', 'filterbar');
+    bar.innerHTML = `
+      <label>Ordenar
+        <select id="f-sort">
+          <option value="rel">Relevância</option>
+          <option value="az">A–Z</option>
+          <option value="year">Ano ↓</option>
+          <option value="rating">Nota ↓</option>
+        </select>
+      </label>
+      <label>Ano
+        <select id="f-year"><option value="">Todos</option>${years.map(y => `<option>${y}</option>`).join('')}</select>
+      </label>`;
+    page.appendChild(bar);
+    const apply = () => {
+      const sort = bar.querySelector('#f-sort').value;
+      const yr = bar.querySelector('#f-year').value;
+      view = items.filter(it => !yr || yearOf(it.t) === yr);
+      if (sort === 'az') view.sort((a, b) => (a.t || '').localeCompare(b.t || '', 'pt'));
+      else if (sort === 'year') view.sort((a, b) => (yearOf(b.t) || '0').localeCompare(yearOf(a.t) || '0'));
+      else if (sort === 'rating') view.sort((a, b) => (b.r || 0) - (a.r || 0));
+      repaint();
+    };
+    bar.querySelector('#f-sort').onchange = apply;
+    bar.querySelector('#f-year').onchange = apply;
+  }
+  page.appendChild(grid);
+  page.appendChild(more); more.onclick = paint; paint();
+  app.appendChild(footer());
+}
+
+/* ----- painel de sync (na Minha Lista) ----- */
+export function syncPanel() {
+  const box = el('div', 'sync-box');
+  const code = syncCode();
+  if (code) {
+    box.innerHTML = `
+      <div class="sync-main">
+        <div class="sync-label">Sincronização ativa</div>
+        <div class="sync-code" id="sy-code">${fmtCode(code)}</div>
+        <div class="sync-hint">Digite este código em outro aparelho (nesta mesma tela) para ver a mesma lista.</div>
+      </div>
+      <div class="sync-btns">
+        <button class="btn btn-ghost" id="sy-now">Sincronizar agora</button>
+        <button class="btn btn-ghost" id="sy-copy">Copiar</button>
+        <button class="btn btn-ghost" id="sy-out">Sair</button>
+      </div>`;
+    box.querySelector('#sy-now').onclick = () => syncNow({ loud: true });
+    box.querySelector('#sy-copy').onclick = () => {
+      (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject())
+        .then(() => toast('Código copiado')).catch(() => toast(code));
+    };
+    box.querySelector('#sy-out').onclick = () => { setAcctCode(null); toast('Sincronização desativada'); render(); };
+  } else {
+    box.innerHTML = `
+      <div class="sync-main">
+        <div class="sync-label">Sincronizar entre aparelhos</div>
+        <div class="sync-hint">Crie um código e use-o em outro aparelho para ter a mesma Minha Lista e Continuar assistindo — sem senha.</div>
+        <form class="sync-join" id="sy-join">
+          <input class="sync-input" id="sy-inp" placeholder="Já tem um código? cole aqui" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          <button class="btn btn-ghost" type="submit">Entrar</button>
+        </form>
+      </div>
+      <div class="sync-btns">
+        <button class="btn btn-primary" id="sy-new">Criar código</button>
+      </div>`;
+    box.querySelector('#sy-new').onclick = async (e) => {
+      const btn = e.currentTarget; btn.disabled = true;
+      setAcctCode(newCode());
+      const ok = await syncNow({ loud: true });
+      if (!ok && syncOff()) setAcctCode(null);   // backend indisponível: não finge ter ativado
+      render();
+    };
+    box.querySelector('#sy-join').onsubmit = async (e) => {
+      e.preventDefault();
+      const raw = box.querySelector('#sy-inp').value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+      if (raw.length < 6) { toast('Código inválido'); return; }
+      setAcctCode(raw);
+      const ok = await syncNow({ loud: true });
+      if (!ok && syncOff()) setAcctCode(null);
+      render();
+    };
+  }
+  return box;
+}
+
+/* ----- favoritos ----- */
+export function viewFavorites(app) {
+  const page = el('div', 'page');
+  const list = Object.values(favs());
+  const contList = conts();
+  page.innerHTML = `<h1 class="page-h">Minha Lista</h1><p class="page-sub">${list.length} favoritos</p>`;
+  app.appendChild(page);
+  page.appendChild(syncPanel());
+  if (contList.length) {
+    const row = el('div', 'row');
+    row.innerHTML = `<div class="row-head"><h2>Continuar assistindo</h2></div>`;
+    const r = el('div', 'rail');
+    contList.forEach(it => {
+      const kind = it.type === 'live' ? 'channel' : it.type === 'serie' ? 'serie' : 'movie';
+      const c = card({ t: it.title, l: it.poster, u: it.url, slug: it.slug }, kind === 'channel' ? 'channel' : 'movie');
+      c.onclick = () => playNow({ ...it, key: it.key });
+      r.appendChild(c);
+    });
+    const w = el('div', 'rail-wrap'); w.appendChild(r); row.appendChild(w); page.appendChild(row);
+  }
+  if (!list.length) {
+    page.appendChild(emptyBox('Sua lista está vazia', 'Toque no ♥ nos títulos para salvá-los aqui.'));
+  } else {
+    const grid = el('div', 'grid');
+    list.forEach(it => grid.appendChild(card(it, it.kind === 'channel' ? 'channel' : it.kind === 'serie' ? 'serie' : 'movie')));
+    page.appendChild(grid);
+  }
+  app.appendChild(footer());
+}

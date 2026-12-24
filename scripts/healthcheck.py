@@ -7,7 +7,7 @@ variar, então cada execução gera uma deadlist fresca do conjunto testado.
 
 Uso: python3 -I scripts/healthcheck.py <data_dir> <out_deadlist.json>
 """
-import json, glob, subprocess, sys, random
+import os, json, glob, subprocess, sys, random
 import concurrent.futures as cf
 from urllib.parse import urlparse
 from collections import Counter
@@ -15,8 +15,8 @@ from collections import Counter
 DATA = sys.argv[1] if len(sys.argv) > 1 else 'data'
 OUT = sys.argv[2] if len(sys.argv) > 2 else 'deadlist.json'
 BIG = 'dbonline.tech-cdn.top:80'
-DBONLINE_SAMPLE = int(__import__('os').environ.get('DBONLINE_SAMPLE', '15000'))
-WORKERS = int(__import__('os').environ.get('HC_WORKERS', '60'))
+DBONLINE_SAMPLE = int(os.environ.get('DBONLINE_SAMPLE', '15000'))
+WORKERS = int(os.environ.get('HC_WORKERS', '60'))
 random.seed()  # amostra rotativa a cada run
 
 allu = set()

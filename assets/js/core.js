@@ -1,0 +1,62 @@
+/* ===================== MobTV · núcleo =====================
+   Constantes, helpers de DOM/dados e o proxy de mídia.
+   Sem dependências de outros módulos (é a base de tudo). */
+'use strict';
+
+export const DATA = 'data/';
+
+/* Proxy de mídia: Cloudflare Worker (a banda de vídeo fica FORA do Vercel).
+   Toda mídia HLS e todo http:// é roteado por aqui — o Worker resolve
+   http→https (mixed content), adiciona CORS e reescreve as playlists .m3u8.
+   Para trocar o Worker, basta mudar PROXY_ORIGIN. */
+export const PROXY_ORIGIN = 'https://mobtv-proxy.mobtvapp.workers.dev';
+export const PROXY = PROXY_ORIGIN.replace(/\/+$/, '') + '/?url=';
+export const PLACE = 'assets/logo.png';           // logo / poster fallback
+
+/* ---------- helpers de DOM ---------- */
+export const $  = (s, r = document) => r.querySelector(s);
+export const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
+export const enc = encodeURIComponent;
+export const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+export const yearOf = s => { const m = String(s).match(/\b(19|20)\d{2}\b/); return m ? m[0] : ''; };
+export const cleanTitle = s => String(s).replace(/\b(19|20)\d{2}\b/g, '').replace(/\[[^\]]*\]|\((?:\s*\))?/g, '').replace(/\s{2,}/g, ' ').trim() || String(s);
+
+export function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- dados (fetch com cache de promessa) ---------- */
+const cache = new Map();
+export async function getJSON(path) {
+  if (cache.has(path)) return cache.get(path);
+  const p = fetch(DATA + path).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(e => { cache.delete(path); throw e; });
+  cache.set(path, p);
+  return p;
+}
+
+/* ---------- proxy de mídia / imagens ---------- */
+export function proxify(url, forceHls) {
+  if (!url) return url;
+  const isHls = forceHls || /\.m3u8(\?|$)/i.test(url);
+  if (isHls) return PROXY + enc(url);                 // HLS sempre via proxy (CORS + rewrite + http→https)
+  if (/^http:\/\//i.test(url)) return PROXY + enc(url); // mixed content → proxy
+  return url;                                          // https direto
+}
+/* imagens http (ex.: logos de canais) quebram numa página https; roteia pelo proxy.
+   imagens https (ex.: pôsteres TMDB) vão direto. */
+export function imgSrc(src) { return /^http:\/\//i.test(src) ? PROXY + enc(src) : src; }
+
+/* ---------- toast ---------- */
+export function toast(msg) {
+  const t = $('#toast'); if (!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+/* ---------- localStorage seguro ---------- */
+export const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};

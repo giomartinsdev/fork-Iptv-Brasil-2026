@@ -1,0 +1,121 @@
+/* ===================== MobTV · componentes (card, trilho, hero) ===================== */
+'use strict';
+import { el, enc, escapeHtml, cleanTitle, yearOf, imgSrc, getJSON, debounce } from './core.js';
+import { I } from './icons.js';
+import { poster } from './ui.js';
+import { fillEpgNow } from './epg.js';
+import { isFav, toggleFav } from './store.js';
+import { playNow } from './player.js';
+import { openMovie, openSerie } from './modals.js';
+
+export const kindOf = t => t === 'movies' ? 'movie' : t === 'series' ? 'serie' : 'channel';
+
+export async function loadCat(type, slug) {
+  const items = await getJSON(type + '/' + slug + '.json');
+  if (type === 'series') items.forEach(s => s.slug = slug);
+  if (type === 'movies') items.forEach(m => m.slug = slug);
+  return items;
+}
+
+/* ---------- Card ---------- */
+export function card(item, kind) {
+  // kind: 'movie' | 'serie' | 'channel'
+  const c = el('div', 'card' + (kind === 'channel' ? ' chan' : ''));
+  const title = item.t || item.name || '';
+  const key = (kind[0]) + ':' + (item.slug || '') + ':' + title;
+  const p = poster(item.l, title);
+  if (kind === 'channel') p.insertAdjacentHTML('beforeend', `<span class="live-tag"><i></i>AO VIVO</span>`);
+  else {
+    const y = yearOf(title);
+    if (y) p.insertAdjacentHTML('beforeend', `<span class="badge-tl">${y}</span>`);
+    if (item.r) p.insertAdjacentHTML('beforeend', `<span class="rating-pill">★ ${item.r}</span>`);
+  }
+  p.insertAdjacentHTML('beforeend', `<div class="ov"></div><div class="play">${I.play}</div>`);
+  const fav = el('button', 'fav-dot' + (isFav(key) ? ' on' : ''), I.heart);
+  fav.onclick = e => { e.stopPropagation(); const on = toggleFav({ ...item, kind, key, t: title }); fav.classList.toggle('on', on); };
+  p.appendChild(fav);
+  c.appendChild(p);
+  if (kind !== 'channel') {
+    c.appendChild(el('div', 'card-t', escapeHtml(cleanTitle(title))));
+  } else {
+    c.appendChild(el('div', 'card-t', escapeHtml(title)));
+    const ne = el('div', 'card-epg'); c.appendChild(ne); fillEpgNow(ne, title);
+  }
+  c.onclick = () => {
+    if (kind === 'channel') playNow({ title, sub: item.group || 'Ao vivo', url: item.u, type: 'live', key, poster: item.l });
+    else if (kind === 'movie') openMovie(item);
+    else openSerie(item);
+  };
+  return c;
+}
+
+/* ---------- Rail (trilho horizontal) ---------- */
+export function rail(items, kind) {
+  const wrap = el('div', 'rail-wrap');
+  const r = el('div', 'rail');
+  items.forEach(it => r.appendChild(card(it, kind)));
+  const la = el('button', 'rail-arrow l', `<span>${I.chevL}</span>`);
+  const ra = el('button', 'rail-arrow r', `<span>${I.chevR}</span>`);
+  const upd = () => {
+    la.toggleAttribute('disabled', r.scrollLeft < 8);
+    ra.toggleAttribute('disabled', r.scrollLeft + r.clientWidth > r.scrollWidth - 8);
+  };
+  la.onclick = () => r.scrollBy({ left: -r.clientWidth * .8, behavior: 'smooth' });
+  ra.onclick = () => r.scrollBy({ left: r.clientWidth * .8, behavior: 'smooth' });
+  r.addEventListener('scroll', debounce(upd, 80), { passive: true });
+  wrap.append(la, r, ra); setTimeout(upd, 60);
+  return wrap;
+}
+export function rowBlock(label, items, kind, moreHash) {
+  const row = el('div', 'row');
+  const head = el('div', 'row-head');
+  head.innerHTML = `<h2>${escapeHtml(label)}</h2>`;
+  if (moreHash) {
+    const a = el('a', 'more', `Ver tudo ${I.chevR}`); a.href = moreHash; head.appendChild(a);
+  }
+  row.appendChild(head); row.appendChild(rail(items, kind));
+  return row;
+}
+
+/* ---------- Hero (carrossel de destaque) ---------- */
+export function hero(items) {
+  const h = el('section', 'hero');
+  let idx = 0;
+  const bg = el('div', 'hero-art');
+  const bgWrap = el('div', 'hero-bg'); bgWrap.appendChild(bg);
+  const c = el('div', 'hero-c');
+  const dots = el('div', 'hero-dots');
+  h.append(bgWrap, c, dots);
+  function show(i) {
+    idx = (i + items.length) % items.length;
+    const it = items[idx];
+    const bgUrl = it.b || it.l;
+    const img = bgUrl ? `<img src="${imgSrc(bgUrl)}" alt="" onerror="this.style.visibility='hidden'">` : '';
+    bg.innerHTML = img;
+    const y = yearOf(it.t);
+    const synopsis = it.o ? escapeHtml(it.o)
+      : 'Assista agora em alta qualidade, direto no seu navegador. Milhares de filmes, séries e canais ao vivo no MobTV.';
+    c.innerHTML = `
+      <div class="hero-badge"><i></i> Em destaque no MobTV</div>
+      <h1>${escapeHtml(cleanTitle(it.t))}</h1>
+      <div class="hero-meta">
+        ${it.r ? `<span class="chip star">★ ${it.r}</span>` : `<span class="chip star">★ Destaque</span>`}
+        ${y ? `<span class="chip">${y}</span>` : ''}
+        <span class="chip">Filme</span><span class="chip">HD</span>
+      </div>
+      <p>${synopsis}</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="h-play">${I.play} Assistir</button>
+        <button class="btn btn-ghost" id="h-info">${I.info} Detalhes</button>
+      </div>`;
+    // fix: a chave casa com a do card do filme ('m:'+slug+':'+título), pra favorito/continuar baterem
+    c.querySelector('#h-play').onclick = () => playNow({ title: it.t, sub: 'Filme', url: it.u, type: 'movie', key: 'm:' + (it.slug || '') + ':' + it.t, poster: it.l });
+    c.querySelector('#h-info').onclick = () => openMovie(it);
+    dots.querySelectorAll('button').forEach((b, bi) => b.classList.toggle('on', bi === idx));
+  }
+  items.forEach((_, i) => { const b = el('button'); b.onclick = () => { show(i); rearm(); }; dots.appendChild(b); });
+  let timer; const rearm = () => { clearTimeout(timer); timer = setTimeout(() => show(idx + 1), 8000); };
+  show(0); rearm();
+  h._stop = () => clearTimeout(timer);
+  return h;
+}
