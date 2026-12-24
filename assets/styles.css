@@ -333,7 +333,10 @@ img{display:block}
 @media (max-width:760px){
   /* no mobile a navegação vai pra tab bar de baixo */
   .nav-links{display:none}
-  .hero{min-height:68vh}
+  .hero{min-height:68vh;padding-bottom:56px}            /* espaço p/ os dots abaixo dos botões */
+  /* no mobile o conteúdo ocupa a largura toda: os dots no canto caíam sobre
+     a linha Assistir/Detalhes. Centraliza-os logo abaixo dos botões. */
+  .hero-dots{left:0;right:0;bottom:20px;justify-content:center}
   .foot{flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   /* conteúdo não fica escondido atrás da tab bar fixa */
   .rows{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
