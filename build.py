@@ -73,6 +73,7 @@ def parse_m3u(path):
                     'name': name or attrs.get('tvg-name', ''),
                     'logo': attrs.get('tvg-logo', ''),
                     'group': attrs.get('group-title', ''),
+                    'id': attrs.get('tvg-id', ''),
                 }
             elif line and not line.startswith('#') and cur is not None:
                 cur['url'] = line.strip()
@@ -232,11 +233,39 @@ for cs, d in movies.items():
     d['items'] = items[:MOVIE_CAP]
 
 # ---------- LIVE (channel playlists) ----------
-live = {}  # cat_label -> [{t,l,u}]
+# País via tvg-id (ex.: "GloboRJ.br@SD" -> br, "AELatinAmerica.us@Brazil" -> us).
+COUNTRY_NAMES = {
+    'br': 'Brasil', 'pt': 'Portugal', 'us': 'Estados Unidos', 'uk': 'Reino Unido',
+    'gb': 'Reino Unido', 'es': 'Espanha', 'ar': 'Argentina', 'mx': 'México',
+    'cl': 'Chile', 'co': 'Colômbia', 'pe': 'Peru', 'uy': 'Uruguai', 'py': 'Paraguai',
+    've': 'Venezuela', 'bo': 'Bolívia', 'ec': 'Equador', 'fr': 'França', 'it': 'Itália',
+    'de': 'Alemanha', 'ca': 'Canadá', 'ao': 'Angola', 'mz': 'Moçambique', 'cv': 'Cabo Verde',
+    'jp': 'Japão', 'kr': 'Coreia do Sul', 'cn': 'China', 'in': 'Índia', 'ru': 'Rússia',
+    'tr': 'Turquia', 'nl': 'Países Baixos', 'be': 'Bélgica', 'ch': 'Suíça', 'at': 'Áustria',
+    'se': 'Suécia', 'no': 'Noruega', 'dk': 'Dinamarca', 'fi': 'Finlândia', 'pl': 'Polônia',
+    'ro': 'Romênia', 'gr': 'Grécia', 'il': 'Israel', 'sa': 'Arábia Saudita', 'ae': 'Emirados Árabes',
+    'eg': 'Egito', 'za': 'África do Sul', 'au': 'Austrália', 'nz': 'Nova Zelândia', 'ie': 'Irlanda',
+    'do': 'Rep. Dominicana', 'id': 'Indonésia', 'pk': 'Paquistão', 'ph': 'Filipinas',
+    'th': 'Tailândia', 'vn': 'Vietnã', 'my': 'Malásia', 'sg': 'Singapura', 'tw': 'Taiwan',
+    'hk': 'Hong Kong', 'ua': 'Ucrânia', 'cz': 'Chéquia', 'hu': 'Hungria', 'bg': 'Bulgária',
+    'rs': 'Sérvia', 'hr': 'Croácia', 'sk': 'Eslováquia', 'si': 'Eslovênia', 'lt': 'Lituânia',
+    'lv': 'Letônia', 'ee': 'Estônia', 'cr': 'Costa Rica', 'pa': 'Panamá', 'gt': 'Guatemala',
+    'hn': 'Honduras', 'sv': 'El Salvador', 'ni': 'Nicarágua', 'pr': 'Porto Rico', 'qa': 'Catar',
+    'kw': 'Kuwait', 'ma': 'Marrocos', 'dz': 'Argélia', 'ng': 'Nigéria', 'ke': 'Quênia',
+}
+_CC = re.compile(r'\.([A-Za-z]{2})(?:@|$)')
+def country_of(tvg_id):
+    m = _CC.search(tvg_id or '')
+    return m.group(1).lower() if m else None
+
+live = {}        # cat_slug -> {label, items:[{t,l,u}]}
+countries = {}   # cc -> {label, items, seen}
 LIVE_CAP = 500
+COUNTRY_CAP = 1500
 live_files = ['Canais.m3u8', 'CanaisIPTV.m3u8', 'CanaisBR01.m3u8',
               'CanaisBR02.m3u8', 'CanaisBR03.m3u8', 'CanaisBR04.m3u8',
-              'MobTV-Extra.m3u8']  # canais abertos/legais agregados do iptv-org
+              'MobTV-Extra.m3u8',       # canais abertos/legais agregados do iptv-org
+              'MobTV-Agregado.m3u8']    # fontes externas agregadas (scripts/fetch_sources.py)
 # Only keep "channel-like" groups (skip the massive VOD-in-channels groups: SÉRIES/FILMES)
 for fn in live_files:
     p = os.path.join(repo, fn)
@@ -249,10 +278,18 @@ for fn in live_files:
         gu = g.upper()
         if 'SÉRIE' in gu or 'SERIE' in gu or 'FILME' in gu or 'SERIADO' in gu or 'NOVELA' in gu:
             continue  # these are VOD dumped into channel lists; skip for Live
+        logo = best_logo(it['name'], it['logo'])
         cs = slug(g)
         d = live.setdefault(cs, {'label': g, 'items': []})
         if len(d['items']) < LIVE_CAP:
-            d['items'].append({'t': it['name'], 'l': best_logo(it['name'], it['logo']), 'u': it['url']})
+            d['items'].append({'t': it['name'], 'l': logo, 'u': it['url']})
+        # bucket por país (independente da categoria; dedup por URL)
+        cc = country_of(it.get('id'))
+        if cc:
+            b = countries.setdefault(cc, {'label': COUNTRY_NAMES.get(cc, cc.upper()), 'items': [], 'seen': set()})
+            if it['url'] not in b['seen'] and len(b['items']) < COUNTRY_CAP:
+                b['seen'].add(it['url'])
+                b['items'].append({'t': it['name'], 'l': logo, 'u': it['url']})
 
 # ---------- Optional TMDB enrichment ----------
 _TMDB = os.environ.get('TMDB_KEY')
@@ -300,6 +337,19 @@ for cs, d in live.items():
     write(os.path.join(out, 'live', cs + '.json'), d['items'])
     catalog['live'].append({'slug': cs, 'label': d['label'], 'count': len(d['items'])})
     prev_live[cs] = d['items'][:20]
+
+# ---------- Países: canais agrupados por país (via tvg-id), reaproveita live/<slug> ----------
+MIN_COUNTRY = 8   # ignora países com pouquíssimos canais
+catalog['countries'] = []
+for cc, b in countries.items():
+    if len(b['items']) < MIN_COUNTRY:
+        continue
+    cslug = '_country_' + cc
+    write(os.path.join(out, 'live', cslug + '.json'), b['items'])
+    catalog['countries'].append({'code': cc, 'slug': cslug, 'label': b['label'], 'count': len(b['items'])})
+catalog['countries'].sort(key=lambda x: -x['count'])
+# Brasil primeiro (público principal), se existir
+catalog['countries'].sort(key=lambda x: x['code'] != 'br')
 
 catalog['movies'].sort(key=lambda x: -x['count'])
 catalog['series'].sort(key=lambda x: -x['count'])

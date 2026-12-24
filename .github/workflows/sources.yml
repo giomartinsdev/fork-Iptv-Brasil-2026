@@ -1,0 +1,52 @@
+name: Fontes — agrega canais e reconstrói catálogo
+
+# Baixa as fontes externas aprovadas (canais abertos/FAST/agregadores + rádios),
+# gera MobTV-Agregado.m3u8.gz e reconstrói data/. Só agrega LINKS externos — o
+# vídeo fica no CDN da fonte, nada passa pelo nosso hosting.
+# Diário (05:00 UTC) + disparo manual pela aba Actions.
+on:
+  schedule:
+    - cron: '0 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sources
+  cancel-in-progress: true
+
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Baixar e agregar as fontes (-> MobTV-Agregado.m3u8.gz)
+        run: python3 -I scripts/fetch_sources.py .
+
+      - name: Reconstruir catálogo (enriquecimento via cache TMDB)
+        # Sem TMDB_KEY usa o tmdb_cache.json versionado (mantém capas).
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: |
+          python3 -I build.py . out_ci
+          rm -rf data
+          mv out_ci data
+
+      - name: Commit se houver mudanças
+        run: |
+          git config user.name  "mobtv-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data MobTV-Agregado.m3u8.gz
+          if git diff --cached --quiet; then
+            echo "Sem mudanças nas fontes."
+          else
+            git commit -m "chore(auto): agrega fontes externas e reconstrói catálogo"
+            git push
+          fi

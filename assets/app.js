@@ -382,6 +382,16 @@ async function viewBrowse(app, type) {
   try { CATALOG = CATALOG || await getJSON('catalog.json'); } catch { page.appendChild(errorBox('Falha ao carregar.')); return; }
   const cats = CATALOG[type] || [];
   page.querySelector('.page-sub').textContent = `${cats.length} categorias · ${cats.reduce((a, c) => a + c.count, 0).toLocaleString('pt-BR')} títulos`;
+  // Seletor de países (só na aba Ao Vivo): cada país é uma categoria live _country_<cc>.
+  if (type === 'live' && Array.isArray(CATALOG.countries) && CATALOG.countries.length) {
+    const cbar = el('div', 'country-bar');
+    cbar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 22px';
+    cbar.innerHTML = '<span style="opacity:.6;font-size:14px;margin-right:2px">Escolha o país:</span>' +
+      CATALOG.countries.map(c =>
+        `<a href="#/cat/live/${c.slug}" style="padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font-size:14px;text-decoration:none;white-space:nowrap">${escapeHtml(c.label)} <span style="opacity:.55">${c.count}</span></a>`
+      ).join('');
+    page.appendChild(cbar);
+  }
   for (const cat of cats) {
     const row = el('div', 'row');
     row.innerHTML = `<div class="row-head"><h2>${escapeHtml(prettyLabel(cat.label))}</h2><a class="more" href="#/cat/${type}/${cat.slug}">Ver tudo (${cat.count}) ${I.chevR}</a></div>`;
@@ -404,7 +414,7 @@ async function loadCat(type, slug) {
 /* ----- category grid (all items, paginated) ----- */
 async function viewCat(app, type, slug) {
   CATALOG = CATALOG || await getJSON('catalog.json').catch(() => null);
-  const meta = CATALOG?.[type]?.find(c => c.slug === slug);
+  const meta = CATALOG?.[type]?.find(c => c.slug === slug) || CATALOG?.countries?.find(c => c.slug === slug);
   const page = el('div', 'page');
   page.innerHTML = `<h1 class="page-h">${escapeHtml(prettyLabel(meta?.label || slug))}</h1><p class="page-sub">Carregando…</p>`;
   const skeleton = skGrid(18, type === 'live');
