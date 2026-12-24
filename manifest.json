@@ -1,0 +1,19 @@
+{
+  "name": "MobTV — Filmes, Séries e TV ao vivo",
+  "short_name": "MobTV",
+  "description": "MobTV — filmes, séries e TV ao vivo, direto no navegador.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070708",
+  "theme_color": "#0a0b10",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
