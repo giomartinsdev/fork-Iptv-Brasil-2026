@@ -53,10 +53,9 @@ export async function viewBrowse(app, type) {
   // Seletor de países (só na aba Ao Vivo): cada país é uma categoria live _country_<cc>.
   if (type === 'live' && Array.isArray(CATALOG.countries) && CATALOG.countries.length) {
     const cbar = el('div', 'country-bar');
-    cbar.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 22px';
-    cbar.innerHTML = '<span style="opacity:.6;font-size:14px;margin-right:2px">Escolha o país:</span>' +
+    cbar.innerHTML = '<span class="lbl">Escolha o país:</span>' +
       CATALOG.countries.map(c =>
-        `<a href="#/cat/live/${c.slug}" style="padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font-size:14px;text-decoration:none;white-space:nowrap">${escapeHtml(c.label)} <span style="opacity:.55">${c.count}</span></a>`
+        `<a href="#/cat/live/${c.slug}">${escapeHtml(c.label)} <span class="ct">${c.count}</span></a>`
       ).join('');
     page.appendChild(cbar);
   }

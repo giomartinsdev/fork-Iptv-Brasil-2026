@@ -38,9 +38,17 @@ export function playNow(info) {
     v.pause(); v.removeAttribute('src'); v.load();
     layer.hidden = true; layer.innerHTML = ''; document.body.classList.remove('no-scroll');
     document.removeEventListener('keydown', keys);
+    clearTimeout(idleT);                               // evita vazar listeners/timer no #player (persistente)
+    layer.removeEventListener('pointermove', idle);
+    layer.removeEventListener('pointerdown', idle);
   };
   layer.querySelector('.pl-back').onclick = close;
-  const toggleFull = () => { if (document.fullscreenElement) document.exitFullscreen(); else (layer.requestFullscreen || layer.webkitRequestFullscreen || (() => v.webkitEnterFullscreen?.())).call(layer); };
+  const toggleFull = () => {
+    if (document.fullscreenElement) { document.exitFullscreen?.(); return; }
+    const req = layer.requestFullscreen || layer.webkitRequestFullscreen;
+    if (req) { const p = req.call(layer); if (p && p.catch) p.catch(() => {}); }  // rejeição sem gesto não polui o console
+    else v.webkitEnterFullscreen?.();                                             // iOS: fullscreen só no <video>
+  };
   layer.querySelector('#pl-full').onclick = toggleFull;
   const pipBtn = layer.querySelector('#pl-pip');
   if (document.pictureInPictureEnabled) {

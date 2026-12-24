@@ -18,6 +18,7 @@ export function openSearch() {
 
 function buildSearch() {
   searchBox = el('div', 'search');
+  searchBox.setAttribute('role', 'dialog'); searchBox.setAttribute('aria-label', 'Buscar no catálogo');
   searchBox.innerHTML = `
     <div class="search-top">${I.search.replace('<svg', '<svg class="ic"')}
       <input type="search" placeholder="Buscar filmes, séries, canais…" autocomplete="off" spellcheck="false">

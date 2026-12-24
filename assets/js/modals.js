@@ -8,6 +8,7 @@ import { playNow } from './player.js';
 export function modalShell() {
   const back = el('div', 'modal');
   const sheet = el('div', 'sheet'); back.appendChild(sheet);
+  sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
   document.body.appendChild(back); document.body.classList.add('no-scroll');
   requestAnimationFrame(() => back.classList.add('open'));
   const close = () => { back.classList.remove('open'); document.body.classList.remove('no-scroll'); setTimeout(() => back.remove(), 300); document.removeEventListener('keydown', esc); };

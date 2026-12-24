@@ -38,7 +38,7 @@ function buildNav() {
     <button class="nav-btn" id="btn-search" aria-label="Buscar">${I.search}</button>`;
   const k = navKey(location.hash || '#/');
   nav.querySelectorAll('.nav-links a').forEach(a => {
-    if (a.dataset.r === k) a.classList.add('active');
+    if (a.dataset.r === k) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
   });
   nav.querySelector('#btn-search').onclick = openSearch;
   nav.classList.toggle('scrolled', window.scrollY > 10);
@@ -58,7 +58,7 @@ function buildTabbar() {
   const bar = el('nav', 'tabbar');
   bar.setAttribute('aria-label', 'Navegação');
   bar.innerHTML = items.map(([href, label, ic]) =>
-    `<a href="${href}" class="${k === href ? 'on' : ''}" aria-label="${label}">${ic}<span>${label}</span></a>`).join('');
+    `<a href="${href}" class="${k === href ? 'on' : ''}"${k === href ? ' aria-current="page"' : ''} aria-label="${label}">${ic}<span>${label}</span></a>`).join('');
   return bar;
 }
 

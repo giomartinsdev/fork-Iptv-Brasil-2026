@@ -135,10 +135,11 @@ img{display:block}
   background:rgba(10,11,16,.6);backdrop-filter:blur(6px);border:1px solid var(--line2);display:grid;place-content:center;opacity:0;transition:.25s}
 .card:hover .poster .play{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .poster .play svg{width:22px;height:22px;margin-left:2px}
+/* sem backdrop-filter: estes badges aparecem em TODO card e o blur trava o scroll no mobile */
 .badge-tl{position:absolute;top:8px;left:8px;font-size:10.5px;font-weight:800;letter-spacing:.5px;padding:3px 7px;border-radius:7px;
-  background:rgba(10,11,16,.72);backdrop-filter:blur(4px);border:1px solid var(--line2)}
+  background:rgba(10,11,16,.82);border:1px solid var(--line2)}
 .rating-pill{position:absolute;bottom:8px;left:8px;font-size:11px;font-weight:800;padding:3px 8px;border-radius:7px;color:var(--gold);
-  background:rgba(10,11,16,.78);backdrop-filter:blur(4px);border:1px solid var(--line2)}
+  background:rgba(10,11,16,.85);border:1px solid var(--line2)}
 .card-t{margin-top:9px;font-size:13.5px;font-weight:600;line-height:1.3;color:var(--txt);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card-s{font-size:12px;color:var(--muted2);margin-top:2px}
@@ -195,6 +196,12 @@ img{display:block}
 .page{padding:28px var(--gutter) 80px;min-height:100vh}
 .page-h{font-family:Sora,sans-serif;font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 6px}
 .page-sub{color:var(--muted);margin:0 0 24px;font-size:14px}
+/* seletor de países (aba Ao Vivo) */
+.country-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 22px}
+.country-bar .lbl{opacity:.6;font-size:14px;margin-right:2px}
+.country-bar a{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.08);font-size:14px;white-space:nowrap;transition:.18s}
+.country-bar a:hover{background:rgba(255,255,255,.14)}
+.country-bar a .ct{opacity:.55}
 /* sync panel (Minha Lista) */
 .sync-box{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;
   margin:0 0 30px;padding:18px 20px;border-radius:var(--radius-sm,14px);
@@ -311,7 +318,7 @@ img{display:block}
 
 /* micro-interações: feedback imediato ao clicar/tocar */
 .btn:active,.chips-bar button:active,.qual-pill:active,.seasons button:active,
-.nav-btn:active,.load-more:active,.ep:active,.more:active{transform:scale(.96)}
+.nav-btn:active,.load-more:active,.ep:active,.more:active,.country-bar a:active{transform:scale(.96)}
 
 /* interações de mouse (hover) não fazem sentido no touch */
 @media (hover:none){
