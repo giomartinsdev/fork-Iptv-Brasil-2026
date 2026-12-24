@@ -89,73 +89,61 @@ def strip_ep(name):
         return base, int(m.group(1)), int(m.group(2))
     return None
 
-# ---------- TMDB enrichment (optional; set TMDB_KEY) ----------
+# ---------- TMDB (com TMDB_KEY busca títulos novos; sem ela usa só os caches versionados) ----------
 def q_clean(name):
     s = re.sub(r'\b(19|20)\d{2}\b', '', name)
     s = re.sub(r'\[[^\]]*\]|\([^)]*\)', '', s)
     s = re.sub(r'\b(dublado|legendado|nacional|4k|uhd|fhd|hd|sd)\b', '', s, flags=re.I)
     return re.sub(r'\s{2,}', ' ', s).strip(' -:·')
 
-def tmdb_enrich(movies, series, key, cache_path):
-    import urllib.request, urllib.parse
-    from concurrent.futures import ThreadPoolExecutor
-    IMG = 'https://image.tmdb.org/t/p/'
-    cache = {}
-    if os.path.exists(cache_path):
-        try: cache = json.load(open(cache_path))
-        except Exception: cache = {}
-    lock_misses = [0]
-    def lookup(kind, title, year):
-        ck = f"{kind}|{title}|{year}"
-        if ck in cache: return cache[ck]
-        if not key: return None  # modo só-cache (CI sem chave): não vai à rede
-        params = {'api_key': key, 'query': title, 'language': 'pt-BR', 'include_adult': 'false'}
-        if year: params['year' if kind == 'movie' else 'first_air_date_year'] = year
-        url = f"https://api.themoviedb.org/3/search/{'movie' if kind=='movie' else 'tv'}?" + urllib.parse.urlencode(params)
-        res = None
-        for attempt in range(3):
-            try:
-                with urllib.request.urlopen(url, timeout=12) as r:
-                    d = json.load(r)
-                arr = d.get('results') or []
-                if arr:
-                    t = arr[0]
-                    res = {
-                        'l': (IMG + 'w500' + t['poster_path']) if t.get('poster_path') else None,
-                        'b': (IMG + 'w1280' + t['backdrop_path']) if t.get('backdrop_path') else None,
-                        'o': (t.get('overview') or '').strip(),
-                        'r': round(t.get('vote_average') or 0, 1),
-                        'y': (t.get('release_date') or t.get('first_air_date') or '')[:4],
-                    }
-                break
-            except Exception:
-                if attempt == 2: lock_misses[0] += 1
-        cache[ck] = res
-        return res
-    tasks = []
-    for d in movies.values():
-        for it in d['items']: tasks.append((it, 'movie'))
-    for d in series.values():
-        for t in d['titles'].values(): tasks.append((t, 'tv'))
-    print(f"TMDB: enriquecendo {len(tasks)} títulos…")
-    def work(pair):
-        it, kind = pair
-        r = lookup(kind, q_clean(it['t']), yearOf(it['t']))
-        if r:
-            if r.get('l'): it['l'] = r['l']
-            if r.get('b'): it['b'] = r['b']
-            if r.get('o'): it['o'] = r['o']
-            if r.get('r'): it['r'] = r['r']
-    done = 0
-    with ThreadPoolExecutor(max_workers=24) as ex:
-        for _ in ex.map(work, tasks):
-            done += 1
-            if done % 2000 == 0: print(f"  … {done}/{len(tasks)}")
-    if key:  # só reescreve o cache quando pode ter novas entradas (evita diff à toa em CI)
-        try: json.dump(cache, open(cache_path, 'w'))
-        except Exception: pass
-    hit = sum(1 for t in tasks if t[0].get('o') or (t[0].get('l') or '').find('image.tmdb') >= 0)
-    print(f"TMDB: concluído. casados ~{hit}/{len(tasks)} | falhas de rede: {lock_misses[0]}")
+def tmdb_legacy(tasks, cache_path):
+    """Cache antigo (1º resultado da busca, sem conferir o título). Só p/ o que a busca nova ainda não viu."""
+    cache = json.load(open(cache_path)) if tasks and os.path.exists(cache_path) else {}
+    for it, kind in tasks:
+        r = cache.get(f"{kind}|{q_clean(it['t'])}|{yearOf(it['t'])}") or {}
+        for k in 'lbor':
+            if r.get(k): it[k] = r[k]
+
+def tmdb_enrich(movies, series, key):
+    """Capa, fundo, sinopse e nota do TMDB. As regras do casamento estão em scripts/tmdb_match.py."""
+    sys.path.insert(0, os.path.join(repo, 'scripts'))
+    import tmdb_match as T
+    path = os.path.join(repo, 'tmdb_match.json')
+    cache = T.load(path)
+    items = [(it, 'movie') for d in movies.values() for it in d['items']] \
+          + [(t, 'tv') for d in series.values() for t in d['titles'].values()]
+    if key:
+        budget = 60 * float(os.environ.get('TMDB_MINUTES') or 12)
+        try:
+            stats = T.run([(k, it['t'], it['l']) for it, k in items], cache, T.Client(key), budget)
+            print(f"TMDB: {stats}", flush=True)
+        except T.InvalidKey as e:
+            print(f"::error::{e}. Confira o secret TMDB_KEY.", flush=True)
+            if os.environ.get('TMDB_REQUIRED'): sys.exit(1)
+        T.save(path, cache)
+
+    # A lista também erra: a mesma capa em títulos diferentes não prova nada p/ nenhum deles.
+    used = {}
+    for it, k in items:
+        used.setdefault(T.stem(it['l']), set()).add(T.norm(q_clean(it['t'])))
+    pending, sure, unsure = [], [], []
+    for it, k in items:
+        r = cache.get(T.cache_key(k, it['t'], it['l']))
+        (pending if r is None else unsure if r.get('x') else sure).append((it, k, r))
+    # capa que já é, com certeza, de outro título não serve p/ um título sem certeza
+    taken = {T.stem(it['l']) for it, k, r in sure if T.stem(it['l']) == T.stem(r.get('l'))}
+    for it, k, r in sure:
+        if r.get('l'): it['l'] = r['l']
+        for f in 'bor':
+            if r.get(f): it[f] = r[f]
+    blank = 0
+    for it, k, r in unsure:
+        s = T.stem(it['l'])
+        if len(used[s]) > 1 or s in taken:
+            it['l'] = ''          # o card mostra o nome do título
+            blank += 1
+    tmdb_legacy([(it, k) for it, k, r in pending], os.path.join(repo, 'tmdb_cache.json'))
+    print(f"capas: {len(sure)} conferidas | {len(unsure) - blank} da lista | {blank} só com o nome | {len(pending)} ainda não conferidas", flush=True)
 
 def yearOf(s):
     m = re.search(r'\b(19|20)\d{2}\b', s or '')
@@ -292,14 +280,7 @@ for fn in live_files:
                 b['items'].append({'t': it['name'], 'l': logo, 'u': it['url']})
 
 # ---------- Optional TMDB enrichment ----------
-_TMDB = os.environ.get('TMDB_KEY')
-# cache no repo (versionado) tem prioridade; senão, ao lado do out
-_CACHE = os.path.join(repo, 'tmdb_cache.json')
-if not os.path.exists(_CACHE):
-    _CACHE = os.path.join(os.path.dirname(os.path.abspath(out.rstrip('/'))), 'tmdb_cache.json')
-# roda com a chave (enriquece novos títulos) OU só com o cache versionado (CI sem chave)
-if _TMDB or os.path.exists(_CACHE):
-    tmdb_enrich(movies, series, _TMDB, _CACHE)
+tmdb_enrich(movies, series, os.environ.get('TMDB_KEY'))
 
 # ---------- Write output ----------
 os.makedirs(out, exist_ok=True)
@@ -389,7 +370,7 @@ home['rails_series'] = pick(catalog['series'], prev_series,
 hero_cat = next((c for c in catalog['movies'] if 'lan' in c['label'].lower()), None) \
            or (catalog['movies'][0] if catalog['movies'] else None)
 if hero_cat:
-    for m in prev_movies.get(hero_cat['slug'], [])[:10]:
+    for m in [m for m in movies[hero_cat['slug']]['items'] if m['l'] or m.get('b')][:10]:
         home['hero'].append({'t': m['t'], 'l': m['l'], 'u': m['u'],
                              'b': m.get('b'), 'o': m.get('o'), 'r': m.get('r'),
                              'slug': hero_cat['slug'], 'type': 'movie'})

@@ -1,0 +1,53 @@
+name: Capas — confere todas no TMDB
+
+# Refaz a busca de capa/sinopse/nota conferindo o título (scripts/tmdb_match.py) e
+# reconstrói data/. Rode uma vez depois de cadastrar o secret TMDB_KEY; os outros
+# workflows cuidam dos títulos novos. Se o tempo acabar, rode de novo: continua de onde parou.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sources      # não roda junto com o "Fontes", que também reconstrói data/
+  cancel-in-progress: false
+
+jobs:
+  capas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Testes da busca
+        run: python3 scripts/test_tmdb_match.py
+
+      - name: Conferir capas e reconstruir o catálogo
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+          TMDB_MINUTES: '70'
+          TMDB_REQUIRED: '1'
+        run: |
+          if [ -z "$TMDB_KEY" ]; then echo "::error::Cadastre o secret TMDB_KEY antes de rodar."; exit 1; fi
+          python3 -I build.py . out_ci
+          [ -f data/epg.json ] && cp data/epg.json out_ci/epg.json || true
+          rm -rf data
+          mv out_ci data
+
+      - name: Commit se houver mudanças
+        run: |
+          git config user.name  "mobtv-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data tmdb_match.json
+          if git diff --cached --quiet; then
+            echo "Nenhuma capa mudou."
+          else
+            git commit -m "chore(auto): confere capas no TMDB e reconstrói catálogo"
+            git pull --rebase
+            git push
+          fi
