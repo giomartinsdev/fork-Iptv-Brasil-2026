@@ -42,6 +42,6 @@ export function emptyBox(t, s) {
 }
 export function footer() {
   const f = el('footer', 'foot');
-  f.innerHTML = `<div><b>MobTV</b> · seu cinema e TV ao vivo</div><div>Conteúdo das suas listas · ${new Date().getFullYear()}</div>`;
+  f.innerHTML = `<div><b>MobTV</b> · seu cinema e TV ao vivo</div><div>© ${new Date().getFullYear()} MobTV</div>`;
   return f;
 }
