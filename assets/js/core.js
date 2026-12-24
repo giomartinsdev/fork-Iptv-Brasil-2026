@@ -9,7 +9,7 @@ export const DATA = 'data/';
    Toda mídia HLS e todo http:// é roteado por aqui — o Worker resolve
    http→https (mixed content), adiciona CORS e reescreve as playlists .m3u8.
    Para trocar o Worker, basta mudar PROXY_ORIGIN. */
-export const APP_VERSION = '2026.12.24';
+export const APP_VERSION = '1.0.0';
 export const PROXY_ORIGIN = 'https://mobtv-proxy.mobtvapp.workers.dev';
 export const PROXY = PROXY_ORIGIN.replace(/\/+$/, '') + '/?url=';
 export const PLACE = 'assets/logo-256.webp';      // logo da marca (5KB webp; fallback png no onerror)

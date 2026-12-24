@@ -37,15 +37,14 @@ function buildNav() {
       <a href="#/movies" data-r="#/movies">Filmes</a>
       <a href="#/series" data-r="#/series">Séries</a>
       <a href="#/favorites" data-r="#/favorites">Minha Lista</a>
+      <a href="#/settings" data-r="#/settings">Config</a>
     </div>
     <div class="nav-spacer"></div>
-    <button class="nav-btn" id="btn-search" aria-label="Buscar">${I.search}</button>
-    <a class="nav-btn" id="btn-settings" href="#/settings" aria-label="Configurações">${I.cog}</a>`;
+    <button class="nav-btn" id="btn-search" aria-label="Buscar">${I.search}</button>`;
   const k = navKey(location.hash || '#/');
   nav.querySelectorAll('.nav-links a').forEach(a => {
     if (a.dataset.r === k) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
   });
-  if (k === '#/settings') nav.querySelector('#btn-settings').classList.add('on');
   nav.querySelector('#btn-search').onclick = openSearch;
   nav.classList.toggle('scrolled', window.scrollY > 10);
   return nav;
@@ -58,7 +57,7 @@ function buildTabbar() {
     ['#/live', 'Ao Vivo', I.tv],
     ['#/movies', 'Filmes', I.film],
     ['#/series', 'Séries', I.series],
-    ['#/favorites', 'Lista', I.heart],
+    ['#/settings', 'Config', I.cog],
   ];
   const k = navKey(location.hash || '#/');
   const bar = el('nav', 'tabbar');

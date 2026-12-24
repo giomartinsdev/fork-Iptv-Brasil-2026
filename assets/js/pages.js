@@ -1,12 +1,13 @@
 /* ===================== MobTV · páginas (home, browse, categoria, favoritos) ===================== */
 'use strict';
-import { el, escapeHtml, getJSON, yearOf, toast, APP_VERSION, PROXY_ORIGIN } from './core.js';
+import { el, escapeHtml, getJSON, yearOf, toast, APP_VERSION } from './core.js';
 import { I } from './icons.js';
 import { skRail, skGrid, prettyLabel, errorBox, emptyBox, footer } from './ui.js';
 import { card, rail, rowBlock, hero, kindOf, loadCat, continueRow } from './components.js';
 import { whenVisible } from './observe.js';
 import { favs, conts, syncCode, newCode, fmtCode, syncNow, syncOff, setAcctCode, clearConts, clearFavs } from './store.js';
-import { isInstalled, canInstall, promptInstall, clearCaches } from './pwa.js';
+import { isInstalled, canInstall, promptInstall, clearCaches, platform } from './pwa.js';
+import { modalShell } from './modals.js';
 import { render } from './main.js';
 
 // caches de catálogo/home (evitam re-await; o getJSON já tem cache de rede)
@@ -227,6 +228,44 @@ function clearBtn(onClear) {
   return btn;
 }
 
+// tutorial visual de instalação — passos certos por plataforma (iOS / Android / desktop)
+function openInstallGuide() {
+  const guides = {
+    ios: { title: 'Instalar no iPhone / iPad', note: 'Funciona no Safari.', steps: [
+      { ic: I.share, t: 'Toque no botão <b>Compartilhar</b> na barra do Safari.' },
+      { ic: I.plus,  t: 'Role e escolha <b>“Adicionar à Tela de Início”</b>.' },
+      { ic: I.check, t: 'Toque em <b>Adicionar</b> — pronto, vira um app.' },
+    ] },
+    android: { title: 'Instalar no Android', note: 'Funciona no Chrome.', steps: [
+      { ic: I.dots,     t: 'Toque no menu <b>⋮</b> no canto superior direito.' },
+      { ic: I.download, t: 'Escolha <b>“Instalar app”</b> (ou “Adicionar à tela inicial”).' },
+      { ic: I.check,    t: 'Confirme em <b>Instalar</b>.' },
+    ] },
+    desktop: { title: 'Instalar no computador', note: 'Chrome, Edge ou Brave.', steps: [
+      { ic: I.download, t: 'Clique no ícone de <b>instalar</b> na barra de endereço (à direita).' },
+      { ic: I.dots,     t: 'Ou abra o menu <b>⋮</b> → <b>“Instalar MobTV”</b>.' },
+      { ic: I.check,    t: 'Confirme em <b>Instalar</b>.' },
+    ] },
+  };
+  const g = guides[platform()] || guides.desktop;
+  const m = modalShell();
+  m.body.classList.add('sheet-guide');
+  m.body.innerHTML = `
+    <div class="guide">
+      <button class="guide-x" aria-label="Fechar">${I.x}</button>
+      <div class="guide-head">
+        <div class="guide-logo"><img src="assets/logo-256.webp" alt="" width="48" height="48"></div>
+        <h2>${g.title}</h2>
+        <p>Deixe o MobTV na tela inicial e abra como um app, em tela cheia.</p>
+      </div>
+      <ol class="guide-steps">
+        ${g.steps.map((s, i) => `<li><span class="gs-ic">${s.ic}<span class="gs-n">${i + 1}</span></span><span class="gs-t">${s.t}</span></li>`).join('')}
+      </ol>
+      <div class="guide-note">${escapeHtml(g.note)}</div>
+    </div>`;
+  m.body.querySelector('.guide-x').onclick = m.close;
+}
+
 export function viewSettings(app) {
   const page = el('div', 'page settings');
   page.innerHTML = `<h1 class="page-h">Configurações</h1><p class="page-sub">Sincronização, seus dados e o aplicativo</p>`;
@@ -243,24 +282,31 @@ export function viewSettings(app) {
   const cb = clearBtn(() => { clearConts(); toast('Histórico limpo'); render(); }); if (!nCont) cb.disabled = true;
   const fb = clearBtn(() => { clearFavs(); toast('Lista esvaziada'); render(); }); if (!nFav) fb.disabled = true;
   data.appendChild(setRow(`Continuar assistindo <span class="set-count">${nCont}</span>`, 'Apaga o histórico de onde você parou.', cb));
-  data.appendChild(setRow(`Minha Lista (favoritos) <span class="set-count">${nFav}</span>`, 'Remove todos os títulos salvos.', fb));
+  data.appendChild(setRow(`<a class="set-link" href="#/favorites">Minha Lista (favoritos)</a> <span class="set-count">${nFav}</span>`, 'Toque no nome para abrir a lista. “Limpar” remove todos os títulos salvos.', fb));
   page.appendChild(data);
 
   // 3) Aplicativo
   page.appendChild(setH('Aplicativo'));
   const appc = el('div', 'set-card');
-  let instRight;
+  let instRight, instDesc;
   if (isInstalled()) {
     instRight = el('span', 'set-ok', `${I.check} Instalado`);
+    instDesc = 'O MobTV já está instalado neste aparelho.';
   } else if (canInstall()) {
     instRight = el('button', 'btn btn-primary', `${I.download} Instalar`);
-    instRight.onclick = async (e) => { e.currentTarget.disabled = true; const ok = await promptInstall(); toast(ok ? 'App instalado' : 'Instalação cancelada'); render(); };
+    instDesc = 'Um toque instala o app em tela cheia neste aparelho.';
+    instRight.onclick = async (e) => {
+      e.currentTarget.disabled = true;
+      const ok = await promptInstall();
+      if (ok) { toast('App instalado'); render(); }
+      else { e.currentTarget.disabled = false; openInstallGuide(); }   // dispensou o prompt nativo → mostra o passo a passo
+    };
+  } else {
+    instRight = el('button', 'btn btn-primary', `${I.download} Como instalar`);
+    instDesc = 'Veja o passo a passo guiado para o seu aparelho.';
+    instRight.onclick = openInstallGuide;
   }
-  appc.appendChild(setRow('Instalar na tela inicial',
-    isInstalled() ? 'O MobTV já está instalado neste aparelho.'
-      : canInstall() ? 'Abre em tela cheia, como um app, e carrega mais rápido.'
-      : 'No navegador: menu (⋯ ou Compartilhar) → "Adicionar à tela inicial".',
-    instRight));
+  appc.appendChild(setRow('Instalar na tela inicial', instDesc, instRight));
   const cacheBtn = el('button', 'btn btn-ghost', `${I.refresh} Atualizar`);
   cacheBtn.onclick = async (e) => { e.currentTarget.disabled = true; await clearCaches(); toast('Buscando a versão mais nova…'); setTimeout(() => location.reload(), 350); };
   appc.appendChild(setRow('Cache e versão', 'Limpa o cache offline e recarrega a versão mais recente.', cacheBtn));
@@ -270,7 +316,6 @@ export function viewSettings(app) {
   page.appendChild(setH('Sobre'));
   const about = el('div', 'set-card');
   about.appendChild(setRow('Versão', '', el('span', 'set-val', APP_VERSION)));
-  about.appendChild(setRow('Proxy de mídia', '', el('span', 'set-val', (PROXY_ORIGIN || '').replace(/^https?:\/\//, ''))));
   page.appendChild(about);
 
   app.appendChild(footer());

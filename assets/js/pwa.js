@@ -18,6 +18,15 @@ export function isInstalled() {
 
 export function canInstall() { return !!_deferred; }
 
+/* detecta a plataforma p/ o tutorial de instalação mostrar os passos certos */
+export function platform() {
+  const ua = navigator.userAgent || '';
+  // iPadOS recente se identifica como Mac: distingue pelo touch
+  if (/iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  return 'desktop';
+}
+
 export async function promptInstall() {
   if (!_deferred) return false;
   _deferred.prompt();
