@@ -4,7 +4,7 @@ import { el, enc, escapeHtml, cleanTitle, yearOf, imgSrc, getJSON, debounce } fr
 import { I } from './icons.js';
 import { poster } from './ui.js';
 import { fillEpgNow } from './epg.js';
-import { isFav, toggleFav } from './store.js';
+import { isFav, toggleFav, conts } from './store.js';
 import { playNow } from './player.js';
 import { openMovie, openSerie } from './modals.js';
 
@@ -49,11 +49,22 @@ export function card(item, kind) {
   return c;
 }
 
+/* ---------- Card "continuar assistindo" (com barra de progresso) ---------- */
+export function contCard(it) {
+  const kind = it.type === 'live' ? 'channel' : it.type === 'serie' ? 'serie' : 'movie';
+  const c = card({ t: it.title, l: it.poster, u: it.url, slug: it.slug }, kind === 'channel' ? 'channel' : 'movie');
+  const pct = it.dur ? Math.max(4, Math.min(100, (it.pos / it.dur) * 100)) : 0;
+  const bar = el('div', 'cont-prog'); bar.innerHTML = `<i style="width:${pct.toFixed(1)}%"></i>`;
+  c.querySelector('.poster').appendChild(bar);
+  c.onclick = () => playNow({ ...it, key: it.key });   // retoma de onde parou (contPos)
+  return c;
+}
+
 /* ---------- Rail (trilho horizontal) ---------- */
-export function rail(items, kind) {
+function railOf(cards) {
   const wrap = el('div', 'rail-wrap');
   const r = el('div', 'rail');
-  items.forEach(it => r.appendChild(card(it, kind)));
+  cards.forEach(c => r.appendChild(c));
   const la = el('button', 'rail-arrow l', `<span>${I.chevL}</span>`);
   const ra = el('button', 'rail-arrow r', `<span>${I.chevR}</span>`);
   const upd = () => {
@@ -65,6 +76,18 @@ export function rail(items, kind) {
   r.addEventListener('scroll', debounce(upd, 80), { passive: true });
   wrap.append(la, r, ra); setTimeout(upd, 60);
   return wrap;
+}
+export function rail(items, kind) { return railOf(items.map(it => card(it, kind))); }
+
+/* Trilha "Continuar assistindo" — reaproveitada na Home e na Minha Lista.
+   Retorna o .row pronto, ou null quando não há nada para retomar. */
+export function continueRow() {
+  const list = conts();
+  if (!list.length) return null;
+  const row = el('div', 'row');
+  row.innerHTML = `<div class="row-head"><h2>Continuar assistindo</h2></div>`;
+  row.appendChild(railOf(list.map(contCard)));
+  return row;
 }
 export function rowBlock(label, items, kind, moreHash) {
   const row = el('div', 'row');

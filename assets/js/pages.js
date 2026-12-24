@@ -3,10 +3,9 @@
 import { el, escapeHtml, getJSON, yearOf, toast } from './core.js';
 import { I } from './icons.js';
 import { skRail, skGrid, prettyLabel, errorBox, emptyBox, footer } from './ui.js';
-import { card, rail, rowBlock, hero, kindOf, loadCat } from './components.js';
+import { card, rail, rowBlock, hero, kindOf, loadCat, continueRow } from './components.js';
 import { whenVisible } from './observe.js';
-import { favs, conts, syncCode, newCode, fmtCode, syncNow, syncOff, setAcctCode } from './store.js';
-import { playNow } from './player.js';
+import { favs, syncCode, newCode, fmtCode, syncNow, syncOff, setAcctCode } from './store.js';
 import { render } from './main.js';
 
 // caches de catálogo/home (evitam re-await; o getJSON já tem cache de rede)
@@ -28,6 +27,8 @@ export async function viewHome(app) {
   if (H.hero?.length) wrap.appendChild(hero(H.hero));
   const rs = el('div', 'rows'); wrap.appendChild(rs);
 
+  // Continuar assistindo (primeira linha — retenção): só aparece se houver histórico
+  const cont = continueRow(); if (cont) rs.appendChild(cont);
   // Ao vivo agora (primeiro trilho de canais)
   if (H.rails_live?.[0]) rs.appendChild(rowBlock('Ao vivo agora', H.rails_live[0].items, 'channel', '#/live'));
   // Filmes
@@ -190,22 +191,10 @@ export function syncPanel() {
 export function viewFavorites(app) {
   const page = el('div', 'page');
   const list = Object.values(favs());
-  const contList = conts();
   page.innerHTML = `<h1 class="page-h">Minha Lista</h1><p class="page-sub">${list.length} favoritos</p>`;
   app.appendChild(page);
   page.appendChild(syncPanel());
-  if (contList.length) {
-    const row = el('div', 'row');
-    row.innerHTML = `<div class="row-head"><h2>Continuar assistindo</h2></div>`;
-    const r = el('div', 'rail');
-    contList.forEach(it => {
-      const kind = it.type === 'live' ? 'channel' : it.type === 'serie' ? 'serie' : 'movie';
-      const c = card({ t: it.title, l: it.poster, u: it.url, slug: it.slug }, kind === 'channel' ? 'channel' : 'movie');
-      c.onclick = () => playNow({ ...it, key: it.key });
-      r.appendChild(c);
-    });
-    const w = el('div', 'rail-wrap'); w.appendChild(r); row.appendChild(w); page.appendChild(row);
-  }
+  const cont = continueRow(); if (cont) page.appendChild(cont);
   if (!list.length) {
     page.appendChild(emptyBox('Sua lista está vazia', 'Toque no ♥ nos títulos para salvá-los aqui.'));
   } else {

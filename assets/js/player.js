@@ -53,9 +53,11 @@ export function playNow(info) {
   v.volume = LS.get('mobtv-vol', 1);
   v.addEventListener('volumechange', () => LS.set('mobtv-vol', v.volume));
   v.addEventListener('loadedmetadata', () => { const p = contPos(info.key); if (p && p < v.duration - 15) v.currentTime = p; });
-  // idle UI
+  // idle UI — some sozinha; volta com mouse (desktop) OU toque (mobile, sem mousemove)
   let idleT; const idle = () => { layer.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => layer.classList.add('idle'), 3200); };
-  layer.onmousemove = idle; idle();
+  layer.addEventListener('pointermove', idle, { passive: true });
+  layer.addEventListener('pointerdown', idle, { passive: true });
+  idle();
 
   // guia no player (ao vivo): agora / a seguir + barra de progresso do programa
   if (info.type === 'live') {

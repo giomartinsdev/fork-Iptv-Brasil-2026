@@ -23,11 +23,12 @@ function buildSearch() {
       <input type="search" placeholder="Buscar filmes, séries, canais…" autocomplete="off" spellcheck="false">
       <button class="search-close">${I.x}</button>
     </div>
-    <div class="search-body"><div class="search-hint">Digite para buscar em todo o catálogo do MobTV.</div></div>`;
+    <div class="search-body"></div>`;
   document.body.appendChild(searchBox);
   const input = searchBox.querySelector('input');
   const body = searchBox.querySelector('.search-body');
-  const hint = `<div class="search-hint">Digite para buscar em todo o catálogo do MobTV.</div>`;
+  const hint = `<div class="search-empty">${I.search}<p>Busque em todo o catálogo do MobTV<span>filmes, séries e canais ao vivo</span></p></div>`;
+  body.innerHTML = hint;
   const close = () => {
     searchBox.classList.remove('open'); document.body.classList.remove('no-scroll');
     input.value = ''; body.innerHTML = hint;
@@ -36,8 +37,12 @@ function buildSearch() {
   searchBox.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   const normStr = s => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   function renderHits(hits, q) {
-    if (!hits || !hits.length) { body.innerHTML = `<div class="search-hint">Nada encontrado para “${escapeHtml(q)}”.</div>`; return; }
-    const grid = el('div', 'grid'); body.innerHTML = ''; body.appendChild(grid);
+    if (!hits || !hits.length) {
+      body.innerHTML = `<div class="search-empty">${I.search}<p>Nada encontrado para “${escapeHtml(q)}”<span>tente outro termo</span></p></div>`; return;
+    }
+    const grid = el('div', 'grid'); body.innerHTML = '';
+    body.appendChild(el('div', 'search-count', `${hits.length} resultado${hits.length === 1 ? '' : 's'}`));
+    body.appendChild(grid);
     hits.forEach(([t, type, slug]) => {
       const kind = type === 'm' ? 'movie' : type === 's' ? 'serie' : 'channel';
       const c = card({ t, l: '', slug }, kind);
