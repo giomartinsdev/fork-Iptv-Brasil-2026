@@ -31,6 +31,14 @@ export function pushCont(item, pos, dur) {
 }
 export function contPos(key) { const c = conts().find(x => x.key === key); return c ? c.pos : 0; }
 
+/* ---------- limpeza (área de configurações) ---------- */
+export function clearConts() { LS.set(CONT, []); syncSoon(); }
+export function clearFavs() {
+  const m = favs(), rm = favRm(), t = Date.now();
+  for (const k in m) rm[k] = t;                  // marca as remoções p/ o sync propagar o esvaziamento
+  LS.set(FAV, {}); LS.set(FAVRM, rm); syncSoon();
+}
+
 /* ---------- sync (conta por código, sem senha) ----------
    Tudo passa por /api/sync: o cliente manda favs/favRm/cont, o servidor faz o
    merge e devolve o resultado — que substitui o estado local. */

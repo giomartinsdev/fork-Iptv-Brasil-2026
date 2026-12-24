@@ -1,11 +1,12 @@
 /* ===================== MobTV · páginas (home, browse, categoria, favoritos) ===================== */
 'use strict';
-import { el, escapeHtml, getJSON, yearOf, toast } from './core.js';
+import { el, escapeHtml, getJSON, yearOf, toast, APP_VERSION, PROXY_ORIGIN } from './core.js';
 import { I } from './icons.js';
 import { skRail, skGrid, prettyLabel, errorBox, emptyBox, footer } from './ui.js';
 import { card, rail, rowBlock, hero, kindOf, loadCat, continueRow } from './components.js';
 import { whenVisible } from './observe.js';
-import { favs, syncCode, newCode, fmtCode, syncNow, syncOff, setAcctCode } from './store.js';
+import { favs, conts, syncCode, newCode, fmtCode, syncNow, syncOff, setAcctCode, clearConts, clearFavs } from './store.js';
+import { isInstalled, canInstall, promptInstall, clearCaches } from './pwa.js';
 import { render } from './main.js';
 
 // caches de catálogo/home (evitam re-await; o getJSON já tem cache de rede)
@@ -201,5 +202,76 @@ export function viewFavorites(app) {
     list.forEach(it => grid.appendChild(card(it, it.kind === 'channel' ? 'channel' : it.kind === 'serie' ? 'serie' : 'movie')));
     page.appendChild(grid);
   }
+  app.appendChild(footer());
+}
+
+/* ----- configurações ----- */
+const setH = t => el('h2', 'set-h', t);
+function setRow(name, desc, right) {
+  const row = el('div', 'set-row');
+  const rt = el('div', 'set-rt');
+  rt.innerHTML = `<div class="set-rn">${name}</div>` + (desc ? `<div class="set-rd">${escapeHtml(desc)}</div>` : '');
+  row.appendChild(rt);
+  if (right) row.appendChild(right);
+  return row;
+}
+// botão "Limpar" com confirmação em 2 toques (sem janela nativa)
+function clearBtn(onClear) {
+  const btn = el('button', 'btn btn-ghost set-danger', 'Limpar');
+  let armed = false, t = null;
+  const reset = () => { armed = false; btn.textContent = 'Limpar'; btn.classList.remove('arm'); clearTimeout(t); };
+  btn.onclick = () => {
+    if (!armed) { armed = true; btn.textContent = 'Confirmar?'; btn.classList.add('arm'); t = setTimeout(reset, 3000); return; }
+    reset(); onClear();
+  };
+  return btn;
+}
+
+export function viewSettings(app) {
+  const page = el('div', 'page settings');
+  page.innerHTML = `<h1 class="page-h">Configurações</h1><p class="page-sub">Sincronização, seus dados e o aplicativo</p>`;
+  app.appendChild(page);
+
+  // 1) Sincronização (reaproveita o painel já funcional)
+  page.appendChild(setH('Sincronização entre aparelhos'));
+  page.appendChild(syncPanel());
+
+  // 2) Seus dados (neste aparelho)
+  page.appendChild(setH('Seus dados'));
+  const data = el('div', 'set-card');
+  const nCont = conts().length, nFav = Object.keys(favs()).length;
+  const cb = clearBtn(() => { clearConts(); toast('Histórico limpo'); render(); }); if (!nCont) cb.disabled = true;
+  const fb = clearBtn(() => { clearFavs(); toast('Lista esvaziada'); render(); }); if (!nFav) fb.disabled = true;
+  data.appendChild(setRow(`Continuar assistindo <span class="set-count">${nCont}</span>`, 'Apaga o histórico de onde você parou.', cb));
+  data.appendChild(setRow(`Minha Lista (favoritos) <span class="set-count">${nFav}</span>`, 'Remove todos os títulos salvos.', fb));
+  page.appendChild(data);
+
+  // 3) Aplicativo
+  page.appendChild(setH('Aplicativo'));
+  const appc = el('div', 'set-card');
+  let instRight;
+  if (isInstalled()) {
+    instRight = el('span', 'set-ok', `${I.check} Instalado`);
+  } else if (canInstall()) {
+    instRight = el('button', 'btn btn-primary', `${I.download} Instalar`);
+    instRight.onclick = async (e) => { e.currentTarget.disabled = true; const ok = await promptInstall(); toast(ok ? 'App instalado' : 'Instalação cancelada'); render(); };
+  }
+  appc.appendChild(setRow('Instalar na tela inicial',
+    isInstalled() ? 'O MobTV já está instalado neste aparelho.'
+      : canInstall() ? 'Abre em tela cheia, como um app, e carrega mais rápido.'
+      : 'No navegador: menu (⋯ ou Compartilhar) → "Adicionar à tela inicial".',
+    instRight));
+  const cacheBtn = el('button', 'btn btn-ghost', `${I.refresh} Atualizar`);
+  cacheBtn.onclick = async (e) => { e.currentTarget.disabled = true; await clearCaches(); toast('Buscando a versão mais nova…'); setTimeout(() => location.reload(), 350); };
+  appc.appendChild(setRow('Cache e versão', 'Limpa o cache offline e recarrega a versão mais recente.', cacheBtn));
+  page.appendChild(appc);
+
+  // 4) Sobre
+  page.appendChild(setH('Sobre'));
+  const about = el('div', 'set-card');
+  about.appendChild(setRow('Versão', '', el('span', 'set-val', APP_VERSION)));
+  about.appendChild(setRow('Proxy de mídia', '', el('span', 'set-val', (PROXY_ORIGIN || '').replace(/^https?:\/\//, ''))));
+  page.appendChild(about);
+
   app.appendChild(footer());
 }

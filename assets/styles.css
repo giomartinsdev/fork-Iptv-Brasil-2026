@@ -60,6 +60,7 @@ img{display:block}
 .nav-btn{width:42px;height:42px;border-radius:12px;display:grid;place-content:center;color:var(--muted);transition:.2s;border:1px solid transparent}
 .nav-btn:hover{color:var(--txt);background:rgba(255,255,255,.06);border-color:var(--line)}
 .nav-btn svg{width:20px;height:20px}
+.nav-btn.on{color:var(--accent2);background:rgba(255,255,255,.06);border-color:var(--line)}
 
 /* ===== Bottom tab bar (mobile) — escondida no desktop ===== */
 .tabbar{display:none}
@@ -219,6 +220,24 @@ img{display:block}
 .sync-input::placeholder{color:var(--muted2);letter-spacing:normal}
 .sync-input:focus{border-color:var(--accent2);outline:none}
 .sync-join .btn{padding:10px 16px;border-radius:11px;font-size:13.5px}
+/* ===== Configurações ===== */
+.settings{max-width:760px}
+.set-h{font-size:12.5px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted2);margin:26px 0 10px}
+.set-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-sm,14px);overflow:hidden}
+.set-row{display:flex;align-items:center;gap:14px;padding:16px 18px}
+.set-row+.set-row{border-top:1px solid var(--line)}
+.set-rt{flex:1 1 auto;min-width:0}
+.set-rn{font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.set-rd{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.45}
+.set-count{font-size:12px;font-weight:700;color:var(--muted2);background:rgba(255,255,255,.07);padding:1px 9px;border-radius:99px}
+.set-val{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.set-ok{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#38d39f;white-space:nowrap}
+.set-ok svg{width:18px;height:18px}
+.set-row .btn{flex:0 0 auto;padding:9px 16px;border-radius:11px;font-size:13.5px}
+.set-row .btn svg{width:17px;height:17px}
+.set-row .btn[disabled]{opacity:.4;pointer-events:none}
+.set-danger.arm{color:#0a0b10;background:var(--accent2);border-color:transparent}
+.settings .sync-box{margin-bottom:0}
 .chips-bar{display:flex;gap:8px;overflow-x:auto;padding-bottom:16px;margin-bottom:8px;scrollbar-width:none}
 .chips-bar::-webkit-scrollbar{display:none}
 .chips-bar button{flex:0 0 auto;padding:8px 15px;border-radius:99px;font-size:13px;font-weight:600;color:var(--muted);

@@ -4,9 +4,12 @@
 'use strict';
 import { $, el, PLACE, getJSON } from './core.js';
 import { I } from './icons.js';
-import { viewHome, viewBrowse, viewCat, viewFavorites } from './pages.js';
+import { viewHome, viewBrowse, viewCat, viewFavorites, viewSettings } from './pages.js';
 import { syncCode, syncNow } from './store.js';
 import { openSearch } from './search.js';
+import { initInstall } from './pwa.js';
+
+initInstall();                                   // captura o beforeinstallprompt cedo (antes do navegador disparar)
 
 /* ---------- nav ---------- */
 function updateNavScroll() { const n = document.querySelector('.nav'); if (n) n.classList.toggle('scrolled', window.scrollY > 10); }
@@ -17,6 +20,7 @@ function navKey(h) {
   if (h.startsWith('#/movies') || h.startsWith('#/cat/movies')) return '#/movies';
   if (h.startsWith('#/series') || h.startsWith('#/cat/series')) return '#/series';
   if (h.startsWith('#/favorites')) return '#/favorites';
+  if (h.startsWith('#/settings')) return '#/settings';
   return '#/';
 }
 
@@ -35,11 +39,13 @@ function buildNav() {
       <a href="#/favorites" data-r="#/favorites">Minha Lista</a>
     </div>
     <div class="nav-spacer"></div>
-    <button class="nav-btn" id="btn-search" aria-label="Buscar">${I.search}</button>`;
+    <button class="nav-btn" id="btn-search" aria-label="Buscar">${I.search}</button>
+    <a class="nav-btn" id="btn-settings" href="#/settings" aria-label="Configurações">${I.cog}</a>`;
   const k = navKey(location.hash || '#/');
   nav.querySelectorAll('.nav-links a').forEach(a => {
     if (a.dataset.r === k) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
   });
+  if (k === '#/settings') nav.querySelector('#btn-settings').classList.add('on');
   nav.querySelector('#btn-search').onclick = openSearch;
   nav.classList.toggle('scrolled', window.scrollY > 10);
   return nav;
@@ -77,6 +83,7 @@ export async function render() {
   if (h === '#/movies') return viewBrowse(app, 'movies');
   if (h === '#/series') return viewBrowse(app, 'series');
   if (h === '#/favorites') return viewFavorites(app);
+  if (h === '#/settings') return viewSettings(app);
   return viewHome(app);
 }
 
