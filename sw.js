@@ -3,8 +3,8 @@
    JS/CSS velho), e só cai no cache quando está offline. Mídia e CDNs (outra
    origem) passam direto, sem interferência. */
 'use strict';
-const CACHE = 'mobtv-shell-v1';
-const SHELL = ['/', '/assets/logo.png', '/assets/styles.css', '/assets/js/main.js'];
+const CACHE = 'mobtv-shell-v2';
+const SHELL = ['/', '/assets/logo-256.png', '/assets/styles.css', '/assets/js/main.js'];
 
 self.addEventListener('install', (e) => {
   // best-effort: se algum recurso falhar, não aborta a instalação

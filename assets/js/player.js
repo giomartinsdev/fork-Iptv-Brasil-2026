@@ -1,7 +1,8 @@
 /* ===================== MobTV · player =====================
    Reprodução HLS (hls.js), MPEG-TS cru (mpegts.js) e arquivos nativos, com
    troca automática de fontes ao falhar e reconexão suave do ao vivo.
-   hls.js e mpegts.js vêm de <script> globais (window.Hls / window.mpegts). */
+   hls.js/mpegts.js (window.Hls / window.mpegts) são carregadas sob demanda
+   por loadLib(), só no play — não vêm mais de <script> no index.html. */
 'use strict';
 import { $, escapeHtml, LS, proxify, toast } from './core.js';
 import { I } from './icons.js';
@@ -12,6 +13,28 @@ let curHls = null, curMpegts = null;
 export function killEngines() {
   if (curHls) { try { curHls.destroy(); } catch {} curHls = null; }
   if (curMpegts) { try { curMpegts.destroy(); } catch {} curMpegts = null; }
+}
+
+/* hls.js e mpegts.js são UMD (window.Hls / window.mpegts). Em vez de carregar os
+   ~600KB em TODA página via <script>, buscamos a engine sob demanda, só quando o
+   usuário dá play — e apenas a que o link exige (arquivo nativo não precisa de nenhuma). */
+const LIB_SRC = {
+  hls:    'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js',
+  mpegts: 'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js',
+};
+const LIB_GLOBAL = { hls: 'Hls', mpegts: 'mpegts' };
+const _libP = {};
+function loadLib(kind) {
+  if (window[LIB_GLOBAL[kind]]) return Promise.resolve();   // já carregada
+  if (_libP[kind]) return _libP[kind];                      // já carregando
+  _libP[kind] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = LIB_SRC[kind]; s.async = true;
+    s.onload = res;
+    s.onerror = () => { _libP[kind] = null; rej(new Error('lib ' + kind)); };
+    document.head.appendChild(s);
+  });
+  return _libP[kind];
 }
 
 export function playNow(info) {
@@ -91,7 +114,7 @@ export function playNow(info) {
       start();
     } else { showErr(); }
   };
-  function start() {
+  async function start() {
     err.classList.remove('show');
     played = false;
     const url = srcList[srcIdx];
@@ -99,6 +122,9 @@ export function playNow(info) {
     const isFile = /\.(mp4|m4v|mov|webm|mkv)(\?|$)/i.test(url);
     // restreams de TV (31.43, governosptx, 64.31…) servem MPEG-TS cru, não HLS
     const isRawTs = /\.ts(\?|$)/i.test(url) || (info.type === 'live' && !isM3u8 && !isFile);
+    // carrega a engine necessária sob demanda (arquivo nativo não precisa de lib)
+    try { if (isM3u8) await loadLib('hls'); else if (isRawTs) await loadLib('mpegts'); } catch {}
+    if (!v.isConnected) return;                  // player fechado durante o download da lib
     const src = proxify(url, isM3u8 || isRawTs); // live sempre via proxy (http→https + CORS)
     killEngines();
     if (isM3u8 && window.Hls && Hls.isSupported()) {
