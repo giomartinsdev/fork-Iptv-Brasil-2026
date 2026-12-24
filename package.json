@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "name": "mobtv",
+  "description": "MobTV — dependências das funções serverless (sync via Vercel Blob). Site é estático, sem build.",
+  "dependencies": {
+    "@vercel/blob": "^3.0.1"
+  }
+}

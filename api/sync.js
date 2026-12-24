@@ -1,102 +1,51 @@
 // Sync da "Minha Lista" e do "Continuar assistindo" entre dispositivos.
 // Conta = um código aleatório (sem senha). Tudo passa por aqui: o cliente nunca
-// vê a senha nem o host do banco. Fala o protocolo Redis nativo (RESP) direto
-// por TCP — sem dependências, só built-ins. Serve Redis Cloud (redis://) e
-// Vercel KV / Upstash (rediss://, com TLS).
+// vê o token nem o storage. Guarda um blob JSON por código no Vercel Blob
+// (store privado "mobtv-sync"), com merge last-write-wins feito no servidor.
 //
 //   GET  /api/sync?code=XXXX                     -> blob salvo (merge pronto)
 //   POST /api/sync {code, favs, favRm, cont}     -> faz merge e devolve
 //
-// Sem REDIS_URL configurada, responde 503 e o cliente degrada sem quebrar.
+// Sem BLOB_READ_WRITE_TOKEN configurado, responde 503 e o cliente degrada sem
+// quebrar (favoritos continuam funcionando localmente).
 
-const net = require('node:net');
-const tls = require('node:tls');
+// require tolerante: em produção o pacote está instalado; local (sem node_modules)
+// cai no 503 gracioso em vez de derrubar o carregamento do módulo.
+let get, put;
+try { ({ get, put } = require('@vercel/blob')); } catch { /* local sem o pacote */ }
 
-const REDIS_URL =
-  process.env.REDIS_URL ||
-  process.env.KV_URL ||
-  process.env.STORAGE_REDIS_URL ||
-  '';
-
-const TTL = 60 * 60 * 24 * 365;     // 1 ano sem uso -> expira sozinho
+const HAS_STORE = !!process.env.BLOB_READ_WRITE_TOKEN && !!put;
+const TTL_DAYS = 365;               // 1 ano sem uso -> expira sozinho
 const MAX_BODY = 512 * 1024;        // teto do corpo do POST
 const MAX_FAVS = 1000;              // tetos de sanidade
 const MAX_CONT = 40;
 const CODE_RE = /^[A-Z0-9]{6,32}$/;
 
-/* ---------- cliente Redis mínimo (RESP sobre TCP) ---------- */
-function encodeCmd(args) {
-  const parts = [Buffer.from(`*${args.length}\r\n`)];
-  for (const a of args) {
-    const b = Buffer.isBuffer(a) ? a : Buffer.from(String(a));
-    parts.push(Buffer.from(`$${b.length}\r\n`), b, Buffer.from('\r\n'));
-  }
-  return Buffer.concat(parts);
-}
-// parseia UMA resposta a partir de buf[off]; null se ainda incompleta
-function parseReply(buf, off) {
-  if (off >= buf.length) return null;
-  const type = buf[off];
-  const nl = buf.indexOf('\r\n', off);
-  if (nl === -1) return null;
-  const line = buf.toString('utf8', off + 1, nl);
-  const next = nl + 2;
-  if (type === 0x2b) return { val: line, off: next };               // +simple
-  if (type === 0x2d) return { val: new Error(line), off: next };    // -error
-  if (type === 0x3a) return { val: parseInt(line, 10), off: next }; // :int
-  if (type === 0x24) {                                             // $bulk
-    const len = parseInt(line, 10);
-    if (len === -1) return { val: null, off: next };
-    if (next + len + 2 > buf.length) return null;
-    return { val: buf.toString('utf8', next, next + len), off: next + len + 2 };
-  }
-  if (type === 0x2a) {                                             // *array
-    const n = parseInt(line, 10);
-    if (n === -1) return { val: null, off: next };
-    let o = next; const arr = [];
-    for (let i = 0; i < n; i++) { const r = parseReply(buf, o); if (!r) return null; arr.push(r.val); o = r.off; }
-    return { val: arr, off: o };
-  }
-  return null;
-}
-// abre conexão, autentica, manda os comandos, devolve as respostas (sem a do AUTH)
-function redis(cmds) {
-  const u = new URL(REDIS_URL);
-  const useTls = u.protocol === 'rediss:';
-  const pass = decodeURIComponent(u.password || '');
-  const user = decodeURIComponent(u.username || '');
-  const pre = pass ? [user && user !== 'default' ? ['AUTH', user, pass] : ['AUTH', pass]] : [];
-  const all = pre.concat(cmds);
+const keyFor = code => `sync/${code}.json`;
+const now = () => Date.now();
 
-  return new Promise((resolve, reject) => {
-    const opts = { host: u.hostname, port: +(u.port || 6379) };
-    const sock = useTls ? tls.connect({ ...opts, servername: u.hostname }) : net.connect(opts);
-    let buf = Buffer.alloc(0);
-    const replies = [];
-    let done = false;
-    const finish = (err) => { if (done) return; done = true; try { sock.destroy(); } catch {} err ? reject(err) : resolve(replies.slice(pre.length)); };
-    sock.setTimeout(8000, () => finish(new Error('redis timeout')));
-    sock.once(useTls ? 'secureConnect' : 'connect', () => sock.write(Buffer.concat(all.map(encodeCmd))));
-    sock.on('error', finish);
-    sock.on('data', (d) => {
-      buf = Buffer.concat([buf, d]);
-      let off = 0, r;
-      while ((r = parseReply(buf, off))) {
-        replies.push(r.val); off = r.off;
-        if (replies.length >= all.length) {
-          if (pre.length && replies[0] instanceof Error) return finish(replies[0]); // AUTH falhou
-          return finish();
-        }
-      }
-      buf = buf.subarray(off);
-    });
+/* ---------- storage (Vercel Blob, store privado) ---------- */
+// lê o blob do código; null se não existe
+async function kvGet(key) {
+  try {
+    const r = await get(key, { access: 'private' });
+    if (!r || r.statusCode !== 200) return null;
+    return await new Response(r.stream).text();
+  } catch (e) {
+    if (e && (e.name === 'BlobNotFoundError' || e.status === 404)) return null;
+    throw e;
+  }
+}
+// grava o blob do código (sobrescreve, caminho determinístico, expira em 1 ano)
+async function kvSet(key, val) {
+  await put(key, val, {
+    access: 'private',
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    contentType: 'application/json; charset=utf-8',
+    ttlDays: TTL_DAYS,
   });
 }
-async function kvGet(key) { const [r] = await redis([['GET', key]]); if (r instanceof Error) throw r; return r; }
-async function kvSet(key, val) { const [r] = await redis([['SET', key, val, 'EX', String(TTL)]]); if (r instanceof Error) throw r; return r; }
-
-const keyFor = code => `mobtv:sync:${code}`;
-const now = () => Date.now();
 
 /* ---------- modelo + merge ---------- */
 function empty() { return { v: 1, favs: {}, favRm: {}, cont: [], updated: 0 }; }
@@ -176,7 +125,7 @@ module.exports = async (req, res) => {
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.setHeader('cache-control', 'no-store');
 
-  if (!REDIS_URL) {
+  if (!HAS_STORE) {
     res.statusCode = 503;
     res.end(JSON.stringify({ error: 'sync_unavailable' }));
     return;
