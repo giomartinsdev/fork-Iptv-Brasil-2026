@@ -11,6 +11,15 @@ import { openSearch } from './search.js';
 /* ---------- nav ---------- */
 function updateNavScroll() { const n = document.querySelector('.nav'); if (n) n.classList.toggle('scrolled', window.scrollY > 10); }
 
+// seção ativa a partir do hash (inclui as páginas de categoria #/cat/<tipo>/…)
+function navKey(h) {
+  if (h.startsWith('#/live') || h.startsWith('#/cat/live')) return '#/live';
+  if (h.startsWith('#/movies') || h.startsWith('#/cat/movies')) return '#/movies';
+  if (h.startsWith('#/series') || h.startsWith('#/cat/series')) return '#/series';
+  if (h.startsWith('#/favorites')) return '#/favorites';
+  return '#/';
+}
+
 function buildNav() {
   const nav = el('nav', 'nav');
   nav.innerHTML = `
@@ -27,13 +36,30 @@ function buildNav() {
     </div>
     <div class="nav-spacer"></div>
     <button class="nav-btn" id="btn-search" aria-label="Buscar">${I.search}</button>`;
-  const h = location.hash || '#/';
+  const k = navKey(location.hash || '#/');
   nav.querySelectorAll('.nav-links a').forEach(a => {
-    if (a.dataset.r === (h.startsWith('#/cat') ? '' : h)) a.classList.add('active');
+    if (a.dataset.r === k) a.classList.add('active');
   });
   nav.querySelector('#btn-search').onclick = openSearch;
   nav.classList.toggle('scrolled', window.scrollY > 10);
   return nav;
+}
+
+/* ---------- bottom tab bar (mobile) ---------- */
+function buildTabbar() {
+  const items = [
+    ['#/', 'Início', I.home],
+    ['#/live', 'Ao Vivo', I.tv],
+    ['#/movies', 'Filmes', I.film],
+    ['#/series', 'Séries', I.series],
+    ['#/favorites', 'Lista', I.heart],
+  ];
+  const k = navKey(location.hash || '#/');
+  const bar = el('nav', 'tabbar');
+  bar.setAttribute('aria-label', 'Navegação');
+  bar.innerHTML = items.map(([href, label, ic]) =>
+    `<a href="${href}" class="${k === href ? 'on' : ''}" aria-label="${label}">${ic}<span>${label}</span></a>`).join('');
+  return bar;
 }
 
 /* ---------- render (router) ---------- */
@@ -43,6 +69,7 @@ export async function render() {
   app.querySelectorAll('.hero').forEach(h => h._stop?.());
   app.innerHTML = ''; window.scrollTo(0, 0);
   app.appendChild(buildNav());
+  app.appendChild(buildTabbar());
   const h = location.hash || '#/';
   const mcat = h.match(/^#\/cat\/(movies|series|live)\/(.+)$/);
   if (mcat) return viewCat(app, mcat[1], decodeURIComponent(mcat[2]));

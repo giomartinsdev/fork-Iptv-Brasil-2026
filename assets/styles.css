@@ -61,6 +61,9 @@ img{display:block}
 .nav-btn:hover{color:var(--txt);background:rgba(255,255,255,.06);border-color:var(--line)}
 .nav-btn svg{width:20px;height:20px}
 
+/* ===== Bottom tab bar (mobile) — escondida no desktop ===== */
+.tabbar{display:none}
+
 /* ===== Hero ===== */
 .hero{position:relative;min-height:min(78vh,620px);display:flex;align-items:flex-end;padding:0 var(--gutter) 46px;
   margin-top:calc(var(--nav-h)*-1);padding-top:var(--nav-h);overflow:hidden}
@@ -179,13 +182,13 @@ img{display:block}
 /* ===== Filtros ===== */
 .filterbar{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 18px}
 .filterbar label{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.3px}
-.filterbar select{background:var(--surface);color:var(--text);border:1px solid var(--border);
+.filterbar select{background:var(--surface);color:var(--txt);border:1px solid var(--line2);
   border-radius:10px;padding:8px 12px;font-weight:600;font-size:13px;font-family:inherit;cursor:pointer}
 .filterbar select:hover{border-color:var(--accent)}
 .filterbar select:focus{outline:none;border-color:var(--accent)}
 
 /* ===== Grid page (browse / search) ===== */
-.page{padding:calc(var(--nav-h) + 24px) var(--gutter) 80px;min-height:100vh}
+.page{padding:28px var(--gutter) 80px;min-height:100vh}
 .page-h{font-family:Sora,sans-serif;font-weight:800;font-size:clamp(22px,4vw,34px);margin:0 0 6px}
 .page-sub{color:var(--muted);margin:0 0 24px;font-size:14px}
 /* sync panel (Minha Lista) */
@@ -250,7 +253,7 @@ img{display:block}
 .qual-row{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px;align-items:center}
 .qual-row::before{content:"Qualidade";font-size:11px;font-weight:700;color:var(--muted);margin-right:4px;letter-spacing:.3px}
 .qual-pill{padding:6px 14px;border-radius:999px;font-weight:700;font-size:12px;cursor:pointer;
-  background:var(--surface);color:var(--text);border:1px solid var(--border);transition:.15s}
+  background:var(--surface);color:var(--txt);border:1px solid var(--line2);transition:.15s}
 .qual-pill:hover{border-color:var(--accent)}
 .qual-pill.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .sheet-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
@@ -297,10 +300,40 @@ img{display:block}
   justify-content:space-between;flex-wrap:wrap;gap:12px}
 .foot b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 
+/* interações de mouse (hover) não fazem sentido no touch */
+@media (hover:none){
+  .rail-arrow{display:none!important}
+  .card:hover{transform:none}
+  .card:hover .poster img{transform:none}
+  .poster .ov,.poster .play{display:none}       /* overlays de hover não "grudam" */
+  .fav-dot{opacity:.92;background:rgba(10,11,16,.85)}  /* coração sempre tocável */
+}
+
 @media (max-width:760px){
+  /* no mobile a navegação vai pra tab bar de baixo */
   .nav-links{display:none}
-  .hero{min-height:72vh}
-  .foot{flex-direction:column}
+  .hero{min-height:68vh}
+  .foot{flex-direction:column;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* conteúdo não fica escondido atrás da tab bar fixa */
+  .rows{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .page{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  /* canais em 2 colunas (em vez de 1 largão) */
+  .grid.chan{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 12px}
+  /* player e busca mais compactos */
+  .pl-top{padding:14px 16px}
+  .search-top{padding:18px 16px}
+
+  /* a tab bar em si */
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;
+    padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+    background:rgba(10,11,16,.92);backdrop-filter:blur(18px) saturate(140%);
+    border-top:1px solid var(--line)}
+  .tabbar a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:5px 2px;border-radius:12px;color:var(--muted2);font-size:10px;font-weight:600;letter-spacing:.2px}
+  .tabbar a svg{width:23px;height:23px}
+  .tabbar a.on{color:var(--txt)}
+  .tabbar a.on svg{color:var(--accent2)}
+  .tabbar a:active{background:rgba(255,255,255,.06)}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.08s!important}
