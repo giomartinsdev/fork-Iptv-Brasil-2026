@@ -21,21 +21,14 @@ No fim o Wrangler imprime a URL publicada, algo como:
 https://mobtv-proxy.SEU-SUBDOMINIO.workers.dev
 ```
 
-## Virar a chave no app
+## Estado atual (já configurado)
 
-1. Abra `assets/app.js`.
-2. Na linha `const PROXY_ORIGIN = '';`, cole a URL do Worker:
-   ```js
-   const PROXY_ORIGIN = 'https://mobtv-proxy.SEU-SUBDOMINIO.workers.dev';
-   ```
-3. Faça commit/deploy do site. A partir daí **todo o vídeo passa pelo Worker**.
+A migração já está feita e no ar:
 
-## Limpeza final (só depois de confirmar que o Worker funciona)
+- `PROXY_ORIGIN` em `assets/js/core.js` aponta para `https://mobtv-proxy.mobtvapp.workers.dev`;
+- o antigo `api/proxy.js` e seu bloco em `vercel.json` já foram removidos — **toda a mídia passa pelo Worker**.
 
-Com o Worker no ar e a chave virada, o proxy do Vercel vira peso morto:
-
-- apague `api/proxy.js`;
-- remova o bloco `"functions": { "api/proxy.js": ... }` de `vercel.json`.
+Para apontar para outro Worker, basta trocar `PROXY_ORIGIN` em `assets/js/core.js` e fazer deploy do site.
 
 ## Limites do free tier (plano "Worker puro")
 

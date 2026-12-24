@@ -4,4 +4,4 @@ compatibility_date = "2024-11-01"
 
 # Sem rotas/domínio custom: o Worker fica em
 # https://mobtv-proxy.<SEU-SUBDOMINIO>.workers.dev
-# Depois do deploy, cole essa URL em assets/app.js (const PROXY_ORIGIN).
+# A URL do Worker fica em assets/js/core.js (const PROXY_ORIGIN).

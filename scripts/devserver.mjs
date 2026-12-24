@@ -1,7 +1,9 @@
 // Servidor de desenvolvimento do MobTV (site estático + funções /api).
-// A Vercel serve isto em produção; localmente este arquivo replica o mínimo:
-// arquivos estáticos + /api/proxy + /api/search + /api/sync, com um KV em
-// memória (/__kv) para testar a sincronização sem banco real.
+// A Vercel serve isto em produção; localmente replica o mínimo: arquivos
+// estáticos + /api/search. O /api/sync usa Vercel Blob (store privado), que
+// não existe localmente, então aqui ele responde 503 e o app degrada sem
+// quebrar — a sincronização se testa em produção. (A mídia passa pelo
+// Cloudflare Worker, cuja URL está em assets/js/core.js.)
 //
 //   node scripts/devserver.mjs [root] [port]
 //   root  = pasta do projeto (padrão: a pasta acima deste script)
@@ -16,13 +18,8 @@ const HERE = path.dirname(url.fileURLToPath(import.meta.url));
 const ROOT = path.resolve(process.argv[2] || path.join(HERE, '..'));
 const PORT = +(process.argv[3] || 8787);
 
-// aponta o api/sync.js para o KV mock ANTES de carregá-lo (ele lê env no load)
-process.env.KV_REST_API_URL = `http://localhost:${PORT}/__kv`;
-process.env.KV_REST_API_TOKEN = 'devtoken';
-
 const require = createRequire(import.meta.url);
 const load = n => { try { return require(path.join(ROOT, 'api', n)); } catch { return null; } };
-const proxy = load('proxy.js');
 const search = load('search.js');
 const sync = load('sync.js');
 
@@ -31,22 +28,9 @@ const MIME = { '.html':'text/html;charset=utf-8', '.js':'text/javascript;charset
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.ico':'image/x-icon',
   '.gz':'application/gzip', '.woff2':'font/woff2' };
 
-const KV = new Map();  // mock do banco (só em memória, some ao reiniciar)
-const body = req => new Promise(res => { let d = ''; req.on('data', c => d += c); req.on('end', () => res(d)); });
-
 http.createServer(async (req, res) => {
   const u = new URL(req.url, 'http://localhost');
 
-  // KV REST mock: ["GET",k] ou ["SET",k,v,"EX",n]
-  if (u.pathname === '/__kv') {
-    const cmd = JSON.parse(await body(req) || '[]');
-    res.setHeader('content-type', 'application/json');
-    if (cmd[0] === 'GET') return res.end(JSON.stringify({ result: KV.has(cmd[1]) ? KV.get(cmd[1]) : null }));
-    if (cmd[0] === 'SET') { KV.set(cmd[1], cmd[2]); return res.end(JSON.stringify({ result: 'OK' })); }
-    return res.end(JSON.stringify({ result: null }));
-  }
-
-  if (u.pathname === '/api/proxy' && proxy) { req.query = Object.fromEntries(u.searchParams); return proxy(req, res); }
   if (u.pathname === '/api/search' && search) { req.headers.host = 'localhost:' + PORT; return search(req, res); }
   if (u.pathname === '/api/sync' && sync) { req.headers.host = 'localhost:' + PORT; return sync(req, res); }
 
