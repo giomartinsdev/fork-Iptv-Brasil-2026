@@ -6,7 +6,7 @@ Antes o build usava o 1º resultado da busca às cegas: "Adam" virava "Adão Neg
   1. o nome tem que bater (título em português, original ou alternativo do TMDB);
   2. vários filmes com o mesmo nome: vale o ano da lista e, sem ano, a capa da lista
      (ela pertence a qual deles?); sem isso, só um que seja muito mais conhecido;
-  3. nome parecido só é aceito se a capa da lista for daquele filme;
+  3. mesmo nome com outra grafia ou subtítulo só é aceito se a capa da lista for daquele filme;
   4. sem certeza -> {'x': 1}: o build não usa capa/sinopse do TMDB.
 
 Falha de rede NÃO vira "não encontrado": fica fora do cache e é tentada na próxima vez.
@@ -94,14 +94,20 @@ def attempts(name):
     return uniq
 
 
-def similar(a, b):
-    """Parecido o bastante p/ valer SE a capa da lista confirmar (números têm que bater)."""
-    ta, tb = tokens(a), tokens(b)
+def similar(name, tmdb):
+    """Mesmo título com grafia ou subtítulo diferente. Só vale SE a capa da lista confirmar.
+
+    Um pedaço qualquer do nome não serve: a capa da lista também foi escolhida por busca
+    frouxa, e "A Outra" vinha com a de "Uma Batalha Após a Outra".
+    """
+    ta, tb = tokens(name), tokens(tmdb)
     if not ta or not tb or {w for w in ta if w.isdigit()} != {w for w in tb if w.isdigit()}:
         return False
-    if set(ta) <= set(tb) or set(tb) <= set(ta):
+    if ta[:len(tb)] == tb:                                       # lista: "Cop Land Zona Exclusiva"
         return True
-    return difflib.SequenceMatcher(None, ''.join(ta), ''.join(tb)).ratio() >= .7
+    if norm(re.split(r':|\s[-–]\s', tmdb)[0]) == norm(name):     # TMDB: "Ad Astra: Rumo às Estrelas"
+        return True
+    return difflib.SequenceMatcher(None, ''.join(ta), ''.join(tb)).ratio() >= .85
 
 
 # ---------- decisão ----------
@@ -117,6 +123,7 @@ def pack(c):
     p, b = c.get('poster_path'), c.get('backdrop_path')
     return {
         'id': c['id'],
+        'n': c.get('title') or c.get('name') or '',             # p/ conferir depois o que casou
         'l': IMG + 'w500' + p if p else None,
         'b': IMG + 'w1280' + b if b else None,
         'o': (c.get('overview') or '').strip(),

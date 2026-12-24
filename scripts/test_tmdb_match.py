@@ -76,6 +76,13 @@ class Match(unittest.TestCase):
 
     def test_parecido_com_capa_confirmada(self):
         self.assertEqual(pick('Ad Astra', 'ad', film(1, 'Ad Astra: Rumo às Estrelas', 2019, posters=('ad',))), 1)
+        self.assertEqual(pick('Cop Land Zona Exclusiva', 'c', film(1, 'Cop Land', 1997, poster='c')), 1)
+        self.assertEqual(pick('Barbie a Sereia das Perola', 'b', film(1, 'Barbie: A Sereia das Pérolas', 2014, poster='b')), 1)
+        # a capa da lista também erra: pedaço do nome não basta
+        for name, other in (('A Outra', 'Uma Batalha Após a Outra'), ('A Onda', 'A Nova Onda do Imperador'),
+                            ('O Conde', 'O Conde de Monte Cristo'), ('A Invasão', 'Invasão a Londres'),
+                            ('Cinzas', 'Avatar: Fogo e Cinzas'), ('A Fera', 'A Bela e a Fera')):
+            self.assertIsNone(pick(name, 'z', film(1, other, 2020, 9000, poster='z')), name)
         self.assertIsNone(pick('Rocky 2', 'r', film(1, 'Rocky 3', 1982, poster='r')))
 
     def test_nome_alternativo(self):
