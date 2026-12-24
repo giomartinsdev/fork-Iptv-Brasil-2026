@@ -193,7 +193,7 @@ export function viewFavorites(app) {
   const list = Object.values(favs());
   page.innerHTML = `<h1 class="page-h">Minha Lista</h1><p class="page-sub">${list.length} favoritos</p>`;
   app.appendChild(page);
-  page.appendChild(syncPanel());
+  // a sincronização entre aparelhos agora fica em Configurações (⚙️), para não duplicar
   const cont = continueRow(); if (cont) page.appendChild(cont);
   if (!list.length) {
     page.appendChild(emptyBox('Sua lista está vazia', 'Toque no ♥ nos títulos para salvá-los aqui.'));
