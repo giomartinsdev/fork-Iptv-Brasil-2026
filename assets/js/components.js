@@ -109,7 +109,7 @@ export function hero(items) {
   const c = el('div', 'hero-c');
   const dots = el('div', 'hero-dots');
   h.append(bgWrap, c, dots);
-  function show(i) {
+  function show(i, dir) {
     idx = (i + items.length) % items.length;
     const it = items[idx];
     const bgUrl = it.b || it.l;
@@ -135,9 +135,44 @@ export function hero(items) {
     c.querySelector('#h-play').onclick = () => playNow({ title: it.t, sub: 'Filme', url: it.u, type: 'movie', key: 'm:' + (it.slug || '') + ':' + it.t, poster: it.l });
     c.querySelector('#h-info').onclick = () => openMovie(it);
     dots.querySelectorAll('button').forEach((b, bi) => b.classList.toggle('on', bi === idx));
+    // animação: desliza pro lado (dir>0 próximo, dir<0 anterior)
+    if (dir) {
+      c.style.transition = 'none'; c.style.transform = '';
+      c.style.animation = 'none'; bg.style.animation = 'none';
+      void c.offsetWidth;                                    // reflow p/ reiniciar a animação
+      c.style.animation = `heroIn${dir > 0 ? 'R' : 'L'} .45s cubic-bezier(.22,.61,.36,1)`;
+      bg.style.animation = 'heroFade .6s ease';
+    }
   }
-  items.forEach((_, i) => { const b = el('button'); b.onclick = () => { show(i); rearm(); }; dots.appendChild(b); });
-  let timer; const rearm = () => { clearTimeout(timer); timer = setTimeout(() => show(idx + 1), 8000); };
+  // bolinhas: navegação manual
+  items.forEach((_, i) => { const b = el('button'); b.setAttribute('aria-label', 'Slide ' + (i + 1)); b.onclick = () => go(i); dots.appendChild(b); });
+
+  // autoplay (corrigido: reprograma a cada avanço) + navegação
+  let timer;
+  const rearm = () => { clearTimeout(timer); timer = setTimeout(() => go(idx + 1, 1), 7000); };
+  function go(i, dir) { show(i, dir != null ? dir : (i === idx ? 0 : 1)); rearm(); }
+
+  // arrastar / deslizar — mouse e toque via Pointer Events
+  let sx = 0, sy = 0, dragging = false;
+  h.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button, a')) return;               // não arrasta a partir de botões/dots
+    dragging = true; sx = e.clientX; sy = e.clientY; clearTimeout(timer);
+  });
+  h.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    c.style.transition = 'none'; c.style.transform = `translateX(${(e.clientX - sx) * 0.3}px)`;
+  });
+  const endDrag = (e) => {
+    if (!dragging) return;
+    dragging = false;
+    const dx = (e.clientX ?? sx) - sx, dy = (e.clientY ?? sy) - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) { c.style.transition = 'none'; c.style.transform = ''; go(idx + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }
+    else { c.style.transition = 'transform .25s ease'; c.style.transform = ''; rearm(); }
+  };
+  h.addEventListener('pointerup', endDrag);
+  h.addEventListener('pointercancel', endDrag);
+  h.addEventListener('pointerleave', endDrag);
+
   show(0); rearm();
   h._stop = () => clearTimeout(timer);
   return h;

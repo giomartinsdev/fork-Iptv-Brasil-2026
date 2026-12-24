@@ -1,6 +1,6 @@
 /* ===================== MobTV · páginas (home, browse, categoria, favoritos) ===================== */
 'use strict';
-import { el, escapeHtml, getJSON, yearOf, toast, APP_VERSION } from './core.js';
+import { el, escapeHtml, getJSON, refetchJSON, yearOf, toast, APP_VERSION } from './core.js';
 import { I } from './icons.js';
 import { skRail, skGrid, prettyLabel, errorBox, emptyBox, footer } from './ui.js';
 import { card, rail, rowBlock, hero, kindOf, loadCat, continueRow } from './components.js';
@@ -13,6 +13,29 @@ import { render } from './main.js';
 // caches de catálogo/home (evitam re-await; o getJSON já tem cache de rede)
 let CATALOG = null, HOME = null;
 
+/* ---- atualização automática da home (hero/novidades + Lançamentos) ----
+   O catálogo é reconstruído no servidor (health-check semanal) e o EPG a cada 6h.
+   Aqui revalidamos o home.json em 2º plano e, se mudou, re-renderizamos a home. */
+let HOME_STR = null, _homeReval = 0;
+async function revalidateHome() {
+  let fresh;
+  try { fresh = await refetchJSON('home.json'); } catch { return; }
+  const s = JSON.stringify(fresh);
+  if (s === HOME_STR) return;                 // nada novo
+  HOME = fresh; HOME_STR = s;
+  // na home e perto do topo: aplica agora; se rolado, HOME já atualizou p/ a próxima visita
+  if ((location.hash || '#/') === '#/' && window.scrollY < 140) render();
+}
+function kickHomeRevalidate(force) {
+  const now = Date.now();
+  if (now - _homeReval < (force ? 15000 : 90000)) return;
+  _homeReval = now; revalidateHome();
+}
+function _homeAutoUpdate() { if (!document.hidden && (location.hash || '#/') === '#/') kickHomeRevalidate(true); }
+document.addEventListener('visibilitychange', _homeAutoUpdate);  // ao voltar p/ a aba
+window.addEventListener('focus', _homeAutoUpdate);
+setInterval(_homeAutoUpdate, 5 * 60 * 1000);                     // e periodicamente, com a home aberta
+
 export async function viewHome(app) {
   const wrap = el('div');
   const rows = el('div', 'rows');
@@ -24,6 +47,7 @@ export async function viewHome(app) {
   let H;
   try { H = HOME || (HOME = await getJSON('home.json')); }
   catch { rows.innerHTML = ''; rows.appendChild(errorBox('Não foi possível carregar o catálogo.')); return; }
+  HOME_STR = JSON.stringify(H);   // baseline p/ detectar novidades na revalidação
 
   wrap.innerHTML = '';
   if (H.hero?.length) wrap.appendChild(hero(H.hero));
@@ -41,6 +65,7 @@ export async function viewHome(app) {
   (H.rails_live || []).slice(1).forEach(r => rs.appendChild(rowBlock(prettyLabel(r.label), r.items, 'channel', '#/cat/live/' + r.slug)));
 
   wrap.appendChild(footer());
+  kickHomeRevalidate();   // confere novidades em 2º plano (sem travar a tela)
 }
 
 /* ----- browse (lista de categorias de um tipo) ----- */

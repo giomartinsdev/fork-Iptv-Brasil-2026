@@ -36,6 +36,13 @@ export async function getJSON(path) {
   cache.set(path, p);
   return p;
 }
+/* refaz o fetch ignorando qualquer cache (novidades sempre atuais) e atualiza o cache de sessão */
+export async function refetchJSON(path) {
+  const url = DATA + path + (path.includes('?') ? '&' : '?') + '_=' + Date.now();
+  const data = await fetch(url, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  cache.set(path, Promise.resolve(data));   // getJSON seguinte já serve o conteúdo novo
+  return data;
+}
 
 /* ---------- proxy de mídia / imagens ---------- */
 export function proxify(url, forceHls) {
