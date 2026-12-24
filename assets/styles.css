@@ -348,6 +348,19 @@ img{display:block}
   .tabbar a.on{color:var(--txt)}
   .tabbar a.on svg{color:var(--accent2)}
   .tabbar a:active{background:rgba(255,255,255,.06)}
+
+  /* ===== Modal de detalhe vira "bottom sheet" no mobile ===== */
+  .modal{align-items:flex-end;padding:0}
+  .sheet{width:100%;max-height:94vh;border-radius:20px 20px 0 0;
+    transform:translateY(100%);padding-bottom:env(safe-area-inset-bottom)}
+  /* alça de arrastar (indicador de sheet) sobre o topo da capa */
+  .sheet-hero::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;
+    width:40px;height:4px;border-radius:99px;background:rgba(255,255,255,.55)}
+  .sheet-actions .btn{flex:1 1 auto;justify-content:center}   /* Assistir/Lista dividem a largura */
+  .seasons{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}  /* temporadas rolam */
+  .seasons::-webkit-scrollbar{display:none}
+  .seasons button{flex:0 0 auto}
+  .ep{padding:14px}                                           /* alvo de toque maior */
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001s!important;transition-duration:.08s!important}
