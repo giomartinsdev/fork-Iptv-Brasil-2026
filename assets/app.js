@@ -3,7 +3,14 @@
 'use strict';
 
 const DATA = 'data/';
-const PROXY = '/api/proxy?url=';           // Vercel serverless proxy
+/* Proxy de mídia. Vazio = usa o proxy do Vercel (/api/proxy, fallback que não
+   quebra o site). Depois de publicar o Cloudflare Worker, cole a URL dele aqui
+   (ex.: 'https://mobtv-proxy.SEU-SUBDOMINIO.workers.dev') para mover TODA a
+   banda de vídeo pro Cloudflare e zerar o custo no Vercel. */
+const PROXY_ORIGIN = 'https://mobtv-proxy.mobtvapp.workers.dev';
+const PROXY = PROXY_ORIGIN
+  ? PROXY_ORIGIN.replace(/\/+$/, '') + '/?url='
+  : '/api/proxy?url=';          // fallback Vercel até o Worker entrar no ar
 const PLACE = 'assets/logo.png';           // logo / poster fallback
 
 /* ---------- helpers ---------- */
