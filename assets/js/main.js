@@ -75,15 +75,18 @@ export async function render() {
   app.innerHTML = ''; window.scrollTo(0, 0);
   app.appendChild(buildNav());
   app.appendChild(buildTabbar());
+  // cada tela monta no próprio container: se o usuário trocar de tela antes de os dados
+  // chegarem, a tela antiga termina num container já descartado e não cai sobre a nova
+  const view = el('div'); app.appendChild(view);
   const h = location.hash || '#/';
   const mcat = h.match(/^#\/cat\/(movies|series|live)\/(.+)$/);
-  if (mcat) return viewCat(app, mcat[1], decodeURIComponent(mcat[2]));
-  if (h === '#/live') return viewBrowse(app, 'live');
-  if (h === '#/movies') return viewBrowse(app, 'movies');
-  if (h === '#/series') return viewBrowse(app, 'series');
-  if (h === '#/favorites') return viewFavorites(app);
-  if (h === '#/settings') return viewSettings(app);
-  return viewHome(app);
+  if (mcat) return viewCat(view, mcat[1], decodeURIComponent(mcat[2]));
+  if (h === '#/live') return viewBrowse(view, 'live');
+  if (h === '#/movies') return viewBrowse(view, 'movies');
+  if (h === '#/series') return viewBrowse(view, 'series');
+  if (h === '#/favorites') return viewFavorites(view);
+  if (h === '#/settings') return viewSettings(view);
+  return viewHome(view);
 }
 
 window.addEventListener('hashchange', render);

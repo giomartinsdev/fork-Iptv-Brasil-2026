@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" />
-<link rel="stylesheet" href="assets/styles.css?v=20261224m" />
+<link rel="stylesheet" href="assets/styles.css?v=20261224n" />
 <link rel="preload" href="data/home.json" as="fetch" />
 </head>
 <body>
@@ -45,7 +45,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- hls.js/mpegts.js NÃO carregam aqui: o player as busca sob demanda (~600KB só pra quem dá play) -->
-  <script type="module" src="assets/js/main.js?v=20261224m"></script>
+  <!-- SEM ?v= aqui: pages.js e store.js importam './main.js'; com URL diferente o navegador
+       cria um 2º módulo e o app inicia em dobro. O vercel.json já revalida /assets/ a cada visita. -->
+  <script type="module" src="assets/js/main.js"></script>
   <!-- PWA: registra o service worker (habilita instalar + offline básico) -->
   <script>
     if ('serviceWorker' in navigator) {

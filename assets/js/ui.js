@@ -9,7 +9,8 @@ export function poster(src, title, cls) {
   if (src) {
     const img = el('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = title || '';
     img.src = imgSrc(src);
-    img.onerror = () => { img.remove(); wrap.appendChild(el('div', 'ph', escapeHtml(cleanTitle(title)))); };
+    // prepend: o nome entra por baixo do selo e do ♥ (por cima, ele cobria os dois e roubava o toque)
+    img.onerror = () => { img.remove(); wrap.prepend(el('div', 'ph', escapeHtml(cleanTitle(title)))); };
     wrap.appendChild(img);
   } else {
     wrap.appendChild(el('div', 'ph', escapeHtml(cleanTitle(title))));

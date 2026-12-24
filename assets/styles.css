@@ -161,7 +161,9 @@ img{display:block}
 /* channel card (landscape) */
 .card.chan{width:var(--chan-w)}
 .card.chan .poster{aspect-ratio:16/9;display:grid;place-content:center;background:radial-gradient(circle at 50% 30%,#1b2030,#0e111a)}
-.card.chan .poster>img{width:70%;height:70%;object-fit:contain}
+/* logo (ou nome, se não houver logo) centralizado abaixo da faixa do selo "AO VIVO" e do ♥ */
+.card.chan .poster>img{position:absolute;top:38px;left:12%;width:76%;height:calc(100% - 50px);object-fit:contain}
+.card.chan .poster .ph{padding:36px 10px 10px}
 .live-tag{position:absolute;top:8px;left:8px;display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
   letter-spacing:.5px;padding:3px 8px;border-radius:7px;background:rgba(10,11,16,.78);border:1px solid var(--line2)}
 .live-tag i{width:6px;height:6px;border-radius:99px;background:var(--live);box-shadow:0 0 0 0 rgba(255,77,94,.7);animation:pulse 1.8s infinite}
@@ -270,6 +272,9 @@ img{display:block}
 .chips-bar button.on{color:#0a0b10;background:var(--grad);border-color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-w),1fr));gap:20px 14px}
 .grid.chan{grid-template-columns:repeat(auto-fill,minmax(var(--chan-w),1fr))}
+/* na grade quem manda na largura é a coluna; a largura fixa do card é só p/ os trilhos
+   (senão o card de canal, mais largo que a coluna, invade o vizinho) */
+.grid>.card,.grid>.sk-card{width:auto;min-width:0}
 .empty{text-align:center;padding:80px 20px;color:var(--muted)}
 .empty svg{width:54px;height:54px;opacity:.4;margin-bottom:14px}
 .load-more{display:block;margin:34px auto 0;padding:13px 30px;border-radius:12px;font-weight:700;
