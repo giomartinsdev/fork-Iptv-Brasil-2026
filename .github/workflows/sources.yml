@@ -36,6 +36,8 @@ jobs:
           TMDB_KEY: ${{ secrets.TMDB_KEY }}
         run: |
           python3 -I build.py . out_ci
+          # preserva arquivos gerados por outros workflows (EPG) antes de trocar data/
+          [ -f data/epg.json ] && cp data/epg.json out_ci/epg.json || true
           rm -rf data
           mv out_ci data
 
