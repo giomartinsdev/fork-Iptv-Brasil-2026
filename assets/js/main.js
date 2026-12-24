@@ -24,7 +24,7 @@ function buildNav() {
   const nav = el('nav', 'nav');
   nav.innerHTML = `
     <a class="brand" href="#/" aria-label="MobTV início">
-      <img src="${PLACE}" alt="" style="width:30px;height:30px;border-radius:8px" onerror="this.style.display='none'">
+      <img src="${PLACE}" alt="" style="width:30px;height:30px;border-radius:8px" onerror="this.onerror=null;this.src='assets/logo-256.png'">
       <span><b>Mob</b>TV</span>
     </a>
     <div class="nav-links">

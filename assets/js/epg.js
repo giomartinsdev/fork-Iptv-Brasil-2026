@@ -5,10 +5,17 @@
 import { escapeHtml } from './core.js';
 
 let EPG = null, _epgP = null;
+// Adia o download do guia (~43KB) pra DEPOIS do 1º paint: os selos "Agora" são
+// enriquecimento, não conteúdo crítico, então não devem competir com o boot.
+// No idle a página já está interativa — o player, que pede o guia num clique,
+// pega-o quase na hora (timeout garante no máx. 2s mesmo se a thread estiver ocupada).
+const _idle = cb => (window.requestIdleCallback || (f => setTimeout(f, 1)))(cb, { timeout: 2000 });
 export function loadEpg() {
   if (_epgP) return _epgP;
-  _epgP = fetch('data/epg.json').then(r => r.ok ? r.json() : null)
-    .then(d => (EPG = d)).catch(() => null);
+  _epgP = new Promise(res => _idle(() => {
+    fetch('data/epg.json').then(r => r.ok ? r.json() : null)
+      .then(d => { EPG = d; res(d); }).catch(() => res(null));
+  }));
   return _epgP;
 }
 

@@ -11,7 +11,7 @@ export const DATA = 'data/';
    Para trocar o Worker, basta mudar PROXY_ORIGIN. */
 export const PROXY_ORIGIN = 'https://mobtv-proxy.mobtvapp.workers.dev';
 export const PROXY = PROXY_ORIGIN.replace(/\/+$/, '') + '/?url=';
-export const PLACE = 'assets/logo-256.png';       // logo / poster fallback (256px, ~54KB vs 1.1MB)
+export const PLACE = 'assets/logo-256.webp';      // logo da marca (5KB webp; fallback png no onerror)
 
 /* ---------- helpers de DOM ---------- */
 export const $  = (s, r = document) => r.querySelector(s);
