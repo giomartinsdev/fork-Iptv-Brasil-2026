@@ -1,63 +1,84 @@
 <?xml version='1.0' encoding='utf-8'?>
 <tv generator-info-name="Iptv-Brasil-2026-XMLTV" generator-info-url="https://github.com/joncruzob/Iptv-Brasil-2026">
   <channel id="sbt.br">
-    <display-name lang="pt">SBT</display-name>
+    <display-name lang="pt">SBT HD</display-name>
     <display-name lang="pt">SBT Interior</display-name>
     <display-name lang="pt">SBT Nacional</display-name>
     <icon src="https://i.imgur.com/IkZfa4j.png" />
   </channel>
-  <channel id="universal-channel.br">
-    <display-name lang="pt">Universal Channel</display-name>
+  <channel id="universal-tv.br">
+    <display-name lang="pt">Universal TV</display-name>
     <display-name lang="pt">TV Universal</display-name>
     <icon src="https://i.imgur.com/TIsk5zN.png" />
   </channel>
-  <programme start="20261229211500 +0000" stop="20261229224500 +0000" channel="sbt.br">
-    <title lang="pt">SBT Cidades</title>
-    <category lang="pt">Jornalismo</category>
-  </programme>
-  <programme start="20261229224500 +0000" stop="20261229234500 +0000" channel="sbt.br">
-    <title lang="pt">SBT Brasil</title>
-    <category lang="pt">Jornalismo</category>
-  </programme>
-  <programme start="20261229234500 +0000" stop="20261230010000 +0000" channel="sbt.br">
-    <title lang="pt">Amor Valente</title>
-    <category lang="pt">Variedades</category>
-  </programme>
-  <programme start="20261230010000 +0000" stop="20261230021500 +0000" channel="sbt.br">
-    <title lang="pt">Programa do Ratinho</title>
-    <category lang="pt">Variedades</category>
-  </programme>
-  <programme start="20261230021500 +0000" stop="20261230031500 +0000" channel="sbt.br">
-    <title lang="pt">Especial De Fim De Ano</title>
-    <category lang="pt">Variedades</category>
+  <programme start="20261230030000 +0000" stop="20261230040000 +0000" channel="sbt.br">
+    <title lang="pt">The Noite com Danilo Gentili</title>
+    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
+    <category lang="pt">Humor</category>
   </programme>
   <programme start="20261230031500 +0000" stop="20261230041500 +0000" channel="sbt.br">
     <title lang="pt">The Noite com Danilo Gentili</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
+    <category lang="pt">Humor</category>
+  </programme>
+  <programme start="20261230040000 +0000" stop="20261230043000 +0000" channel="sbt.br">
+    <title lang="pt">Operação Mesquita</title>
+    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
+    <category lang="pt">Entrevista</category>
   </programme>
   <programme start="20261230041500 +0000" stop="20261230044500 +0000" channel="sbt.br">
     <title lang="pt">Operação Mesquita</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
+    <category lang="pt">Entrevista</category>
+  </programme>
+  <programme start="20261230043000 +0000" stop="20261230051500 +0000" channel="sbt.br">
+    <title lang="pt">Notícias Impressionantes</title>
+    <desc lang="pt">O Notícias Impressionantes aborda os acontecimentos mais espetaculares do mundo e mostra as imagens mais impressionantes que você já viu.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
   <programme start="20261230044500 +0000" stop="20261230090000 +0000" channel="sbt.br">
     <title lang="pt">SBT Notícias</title>
     <category lang="pt">Jornalismo</category>
   </programme>
+  <programme start="20261230051500 +0000" stop="20261230090000 +0000" channel="sbt.br">
+    <title lang="pt">SBT Notícias</title>
+  </programme>
+  <programme start="20261230090000 +0000" stop="20261230100000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
+  </programme>
   <programme start="20261230090000 +0000" stop="20261230113000 +0000" channel="sbt.br">
     <title lang="pt">Se Liga Brasil</title>
     <category lang="pt">Jornalismo</category>
   </programme>
+  <programme start="20261230100000 +0000" stop="20261230113000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
+  </programme>
+  <programme start="20261230113000 +0000" stop="20261230134500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
   <programme start="20261230113000 +0000" stop="20261230154500 +0000" channel="sbt.br">
     <title lang="pt">Primeiro Impacto</title>
-    <category lang="pt">Jornalismo</category>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
+  <programme start="20261230134500 +0000" stop="20261230154500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
   <programme start="20261230154500 +0000" stop="20261230164500 +0000" channel="sbt.br">
     <title lang="pt">Chaves</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Chaves é um garoto pobre e órfão que mora numa vila, onde também moram as mais variadas figuras que vivem se metendo em confusão!</desc>
+    <category lang="pt">Humor</category>
   </programme>
   <programme start="20261230164500 +0000" stop="20261230173000 +0000" channel="sbt.br">
     <title lang="pt">Marisol</title>
     <category lang="pt">Variedades</category>
+  </programme>
+  <programme start="20261230164500 +0000" stop="20261230183000 +0000" channel="sbt.br">
+    <title lang="pt">Meu Coração é Teu</title>
   </programme>
   <programme start="20261230173000 +0000" stop="20261230183000 +0000" channel="sbt.br">
     <title lang="pt">Marimar</title>
@@ -65,55 +86,114 @@
   </programme>
   <programme start="20261230183000 +0000" stop="20261230200000 +0000" channel="sbt.br">
     <title lang="pt">Fofocalizando</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">Em um formato remodelado, o Fofocalizando chega às suas tardes com informação e as principais fofocas do mundo dos famosos.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
   <programme start="20261230200000 +0000" stop="20261230211500 +0000" channel="sbt.br">
     <title lang="pt">O Que a Vida Me Roubou</title>
     <category lang="pt">Variedades</category>
   </programme>
+  <programme start="20261230200000 +0000" stop="20261230213000 +0000" channel="sbt.br">
+    <title lang="pt">Sortilégio</title>
+  </programme>
   <programme start="20261230211500 +0000" stop="20261230224500 +0000" channel="sbt.br">
     <title lang="pt">SBT Cidades</title>
     <category lang="pt">Jornalismo</category>
   </programme>
+  <programme start="20261230213000 +0000" stop="20261230224500 +0000" channel="sbt.br">
+    <title lang="pt">Aqui Agora</title>
+  </programme>
   <programme start="20261230224500 +0000" stop="20261230234500 +0000" channel="sbt.br">
     <title lang="pt">SBT Brasil</title>
-    <category lang="pt">Jornalismo</category>
+    <desc lang="pt">Os principais fatos do Brasil e do mundo apresentados com independência e isenção.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
+  <programme start="20261230234500 +0000" stop="20261231004500 +0000" channel="sbt.br">
+    <title lang="pt">SBT Notícias</title>
   </programme>
   <programme start="20261230234500 +0000" stop="20261231011500 +0000" channel="sbt.br">
     <title lang="pt">Amor Valente</title>
     <category lang="pt">Variedades</category>
   </programme>
+  <programme start="20261231004500 +0000" stop="20261231014500 +0000" channel="sbt.br">
+    <title lang="pt">Programa do Ratinho</title>
+  </programme>
   <programme start="20261231011500 +0000" stop="20261231024500 +0000" channel="sbt.br">
     <title lang="pt">Programa do Ratinho</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">Ratinho preocupado com as questões da população e com um jornalismo dinâmico, traz as principais notícias do dia. Não perca o Exame de DNA, o Jornal Rational e o Desafio do Ratinho com convidados especiais.</desc>
+    <category lang="pt">Diversos</category>
+  </programme>
+  <programme start="20261231014500 +0000" stop="20261231030000 +0000" channel="sbt.br">
+    <title lang="pt">Fábrica de Casamentos</title>
   </programme>
   <programme start="20261231024500 +0000" stop="20261231034500 +0000" channel="sbt.br">
     <title lang="pt">The Noite com Danilo Gentili</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
+    <category lang="pt">Humor</category>
+  </programme>
+  <programme start="20261231030000 +0000" stop="20261231040000 +0000" channel="sbt.br">
+    <title lang="pt">The Noite com Danilo Gentili</title>
+    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
+    <category lang="pt">Humor</category>
   </programme>
   <programme start="20261231034500 +0000" stop="20261231041500 +0000" channel="sbt.br">
     <title lang="pt">Operação Mesquita</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
+    <category lang="pt">Entrevista</category>
+  </programme>
+  <programme start="20261231040000 +0000" stop="20261231043000 +0000" channel="sbt.br">
+    <title lang="pt">Operação Mesquita</title>
+    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
+    <category lang="pt">Entrevista</category>
   </programme>
   <programme start="20261231041500 +0000" stop="20261231090000 +0000" channel="sbt.br">
     <title lang="pt">SBT Notícias</title>
     <category lang="pt">Jornalismo</category>
   </programme>
+  <programme start="20261231043000 +0000" stop="20261231051500 +0000" channel="sbt.br">
+    <title lang="pt">Notícias Impressionantes</title>
+    <desc lang="pt">O Notícias Impressionantes aborda os acontecimentos mais espetaculares do mundo e mostra as imagens mais impressionantes que você já viu.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
+  <programme start="20261231051500 +0000" stop="20261231090000 +0000" channel="sbt.br">
+    <title lang="pt">SBT Notícias</title>
+  </programme>
+  <programme start="20261231090000 +0000" stop="20261231100000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
+  </programme>
   <programme start="20261231090000 +0000" stop="20261231113000 +0000" channel="sbt.br">
     <title lang="pt">Se Liga Brasil</title>
     <category lang="pt">Jornalismo</category>
   </programme>
+  <programme start="20261231100000 +0000" stop="20261231113000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
+  </programme>
+  <programme start="20261231113000 +0000" stop="20261231134500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
   <programme start="20261231113000 +0000" stop="20261231154500 +0000" channel="sbt.br">
     <title lang="pt">Primeiro Impacto</title>
-    <category lang="pt">Jornalismo</category>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
+  <programme start="20261231134500 +0000" stop="20261231154500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
   <programme start="20261231154500 +0000" stop="20261231164500 +0000" channel="sbt.br">
     <title lang="pt">Chaves</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Chaves é um garoto pobre e órfão que mora numa vila, onde também moram as mais variadas figuras que vivem se metendo em confusão!</desc>
+    <category lang="pt">Humor</category>
   </programme>
   <programme start="20261231164500 +0000" stop="20261231173000 +0000" channel="sbt.br">
     <title lang="pt">Marisol</title>
     <category lang="pt">Variedades</category>
+  </programme>
+  <programme start="20261231164500 +0000" stop="20261231183000 +0000" channel="sbt.br">
+    <title lang="pt">Meu Coração é Teu</title>
   </programme>
   <programme start="20261231173000 +0000" stop="20261231183000 +0000" channel="sbt.br">
     <title lang="pt">Marimar</title>
@@ -121,250 +201,272 @@
   </programme>
   <programme start="20261231183000 +0000" stop="20261231200000 +0000" channel="sbt.br">
     <title lang="pt">Fofocalizando</title>
-    <category lang="pt">Variedades</category>
+    <desc lang="pt">Em um formato remodelado, o Fofocalizando chega às suas tardes com informação e as principais fofocas do mundo dos famosos.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
   <programme start="20261231200000 +0000" stop="20261231211500 +0000" channel="sbt.br">
     <title lang="pt">O Que a Vida Me Roubou</title>
     <category lang="pt">Variedades</category>
   </programme>
+  <programme start="20261231200000 +0000" stop="20261231213000 +0000" channel="sbt.br">
+    <title lang="pt">Sortilégio</title>
+  </programme>
   <programme start="20261231211500 +0000" stop="20261231224500 +0000" channel="sbt.br">
     <title lang="pt">SBT Cidades</title>
     <category lang="pt">Jornalismo</category>
   </programme>
+  <programme start="20261231213000 +0000" stop="20261231224500 +0000" channel="sbt.br">
+    <title lang="pt">Aqui Agora</title>
+  </programme>
   <programme start="20261231224500 +0000" stop="20261231234500 +0000" channel="sbt.br">
     <title lang="pt">SBT Brasil</title>
+    <desc lang="pt">Os principais fatos do Brasil e do mundo apresentados com independência e isenção.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
+  <programme start="20261231234500 +0000" stop="20270101004500 +0000" channel="sbt.br">
+    <title lang="pt">SBT Notícias</title>
+  </programme>
+  <programme start="20261231234500 +0000" stop="20270101010000 +0000" channel="sbt.br">
+    <title lang="pt">Amor Valente</title>
+    <category lang="pt">Variedades</category>
+  </programme>
+  <programme start="20270101004500 +0000" stop="20270101014500 +0000" channel="sbt.br">
+    <title lang="pt">Programa do Ratinho</title>
+    <desc lang="pt">Ratinho preocupado com as questões da população e com um jornalismo dinâmico, traz as principais notícias do dia. Não perca o Exame de DNA, o Jornal Rational e o Desafio do Ratinho com convidados especiais.</desc>
+    <category lang="pt">Diversos</category>
+  </programme>
+  <programme start="20270101010000 +0000" stop="20270101020000 +0000" channel="sbt.br">
+    <title lang="pt">Programa do Ratinho</title>
+    <desc lang="pt">Ratinho preocupado com as questões da população e com um jornalismo dinâmico, traz as principais notícias do dia. Não perca o Exame de DNA, o Jornal Rational e o Desafio do Ratinho com convidados especiais.</desc>
+    <category lang="pt">Diversos</category>
+  </programme>
+  <programme start="20270101014500 +0000" stop="20270101030000 +0000" channel="sbt.br">
+    <title lang="pt">A Praça é Nossa</title>
+    <desc lang="pt">O bom humor é o ingrediente mais precioso do programa. Entre os personagens que passeiam pelo programa estão desde tipos inocentes até personagens que satirizam a política nacional.</desc>
+    <category lang="pt">Humor</category>
+  </programme>
+  <programme start="20270101020000 +0000" stop="20270101031500 +0000" channel="sbt.br">
+    <title lang="pt">Especial De Fim De Ano</title>
+    <category lang="pt">Variedades</category>
+  </programme>
+  <programme start="20270101030000 +0000" stop="20270101040000 +0000" channel="sbt.br">
+    <title lang="pt">The Noite com Danilo Gentili</title>
+    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
+    <category lang="pt">Humor</category>
+  </programme>
+  <programme start="20270101031500 +0000" stop="20270101041500 +0000" channel="sbt.br">
+    <title lang="pt">The Noite com Danilo Gentili</title>
+    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
+    <category lang="pt">Humor</category>
+  </programme>
+  <programme start="20270101040000 +0000" stop="20270101043000 +0000" channel="sbt.br">
+    <title lang="pt">Operação Mesquita</title>
+    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
+    <category lang="pt">Entrevista</category>
+  </programme>
+  <programme start="20270101041500 +0000" stop="20270101044500 +0000" channel="sbt.br">
+    <title lang="pt">Operação Mesquita</title>
+    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
+    <category lang="pt">Entrevista</category>
+  </programme>
+  <programme start="20270101043000 +0000" stop="20270101051500 +0000" channel="sbt.br">
+    <title lang="pt">Notícias Impressionantes</title>
+    <desc lang="pt">O Notícias Impressionantes aborda os acontecimentos mais espetaculares do mundo e mostra as imagens mais impressionantes que você já viu.</desc>
+    <category lang="pt">Informativo</category>
+  </programme>
+  <programme start="20270101044500 +0000" stop="20270101090000 +0000" channel="sbt.br">
+    <title lang="pt">SBT Notícias</title>
     <category lang="pt">Jornalismo</category>
   </programme>
-  <programme start="20261229211000 +0000" stop="20261229220000 +0000" channel="universal-channel.br">
-    <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
+  <programme start="20270101051500 +0000" stop="20270101090000 +0000" channel="sbt.br">
+    <title lang="pt">SBT Notícias</title>
   </programme>
-  <programme start="20261229220000 +0000" stop="20261229225000 +0000" channel="universal-channel.br">
-    <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261229225000 +0000" stop="20261229234000 +0000" channel="universal-channel.br">
-    <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261229234000 +0000" stop="20261230003000 +0000" channel="universal-channel.br">
-    <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261230003000 +0000" stop="20261230012000 +0000" channel="universal-channel.br">
+  <programme start="20261230035000 +0000" stop="20261230044000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Benson tem viajado em Chicago para ajudar Voight e a inteligência com um caso de homicídio que é assustadoramente semelhante a um caso de Nova York há uma década.</desc>
+    <category lang="pt">Drama</category>
   </programme>
-  <programme start="20261230012000 +0000" stop="20261230021000 +0000" channel="universal-channel.br">
-    <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261230021000 +0000" stop="20261230030000 +0000" channel="universal-channel.br">
-    <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261230030000 +0000" stop="20261230035000 +0000" channel="universal-channel.br">
-    <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261230035000 +0000" stop="20261230044000 +0000" channel="universal-channel.br">
-    <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
-  </programme>
-  <programme start="20261230044000 +0000" stop="20261230053000 +0000" channel="universal-channel.br">
+  <programme start="20261230044000 +0000" stop="20261230053000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230053000 +0000" stop="20261230062000 +0000" channel="universal-channel.br">
+  <programme start="20261230053000 +0000" stop="20261230062000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230062000 +0000" stop="20261230071000 +0000" channel="universal-channel.br">
+  <programme start="20261230062000 +0000" stop="20261230071000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230071000 +0000" stop="20261230080500 +0000" channel="universal-channel.br">
+  <programme start="20261230071000 +0000" stop="20261230080500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230080500 +0000" stop="20261230090000 +0000" channel="universal-channel.br">
+  <programme start="20261230080500 +0000" stop="20261230090000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230090000 +0000" stop="20261230100000 +0000" channel="universal-channel.br">
+  <programme start="20261230090000 +0000" stop="20261230100000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230100000 +0000" stop="20261230110000 +0000" channel="universal-channel.br">
+  <programme start="20261230100000 +0000" stop="20261230110000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230110000 +0000" stop="20261230115500 +0000" channel="universal-channel.br">
+  <programme start="20261230110000 +0000" stop="20261230115500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230115500 +0000" stop="20261230125000 +0000" channel="universal-channel.br">
+  <programme start="20261230115500 +0000" stop="20261230125000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230125000 +0000" stop="20261230134000 +0000" channel="universal-channel.br">
+  <programme start="20261230125000 +0000" stop="20261230134000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230134000 +0000" stop="20261230143000 +0000" channel="universal-channel.br">
+  <programme start="20261230134000 +0000" stop="20261230143000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230143000 +0000" stop="20261230152000 +0000" channel="universal-channel.br">
+  <programme start="20261230143000 +0000" stop="20261230152000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230152000 +0000" stop="20261230161000 +0000" channel="universal-channel.br">
+  <programme start="20261230152000 +0000" stop="20261230161000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230161000 +0000" stop="20261230170000 +0000" channel="universal-channel.br">
+  <programme start="20261230161000 +0000" stop="20261230170000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230170000 +0000" stop="20261230175000 +0000" channel="universal-channel.br">
+  <programme start="20261230170000 +0000" stop="20261230175000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230175000 +0000" stop="20261230184000 +0000" channel="universal-channel.br">
+  <programme start="20261230175000 +0000" stop="20261230184000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230184000 +0000" stop="20261230193000 +0000" channel="universal-channel.br">
+  <programme start="20261230184000 +0000" stop="20261230193000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230193000 +0000" stop="20261230202000 +0000" channel="universal-channel.br">
+  <programme start="20261230193000 +0000" stop="20261230202000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230202000 +0000" stop="20261230211000 +0000" channel="universal-channel.br">
+  <programme start="20261230202000 +0000" stop="20261230211000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230211000 +0000" stop="20261230220000 +0000" channel="universal-channel.br">
+  <programme start="20261230211000 +0000" stop="20261230220000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230220000 +0000" stop="20261230225000 +0000" channel="universal-channel.br">
+  <programme start="20261230220000 +0000" stop="20261230225000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230225000 +0000" stop="20261230234000 +0000" channel="universal-channel.br">
+  <programme start="20261230225000 +0000" stop="20261230234000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261230234000 +0000" stop="20261231003000 +0000" channel="universal-channel.br">
+  <programme start="20261230234000 +0000" stop="20261231003000 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231003000 +0000" stop="20261231012000 +0000" channel="universal-channel.br">
+  <programme start="20261231003000 +0000" stop="20261231012000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Apesar do Distrito 21 estar sofrendo com a perda de um de seus membros, eles precisam colocar seus sentimentos de lado quando um café é bombardeado.</desc>
+    <category lang="pt">Drama</category>
   </programme>
-  <programme start="20261231012000 +0000" stop="20261231021000 +0000" channel="universal-channel.br">
+  <programme start="20261231012000 +0000" stop="20261231021000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">A inteligência deve encontrar os atiradores que feriram diversas pessoas dentro de um clube atlético. Enquanto isso, Platt e Halstead tentam descobrir como Lindsay está lidando com uma morte recente.</desc>
+    <category lang="pt">Drama</category>
   </programme>
-  <programme start="20261231021000 +0000" stop="20261231030000 +0000" channel="universal-channel.br">
+  <programme start="20261231021000 +0000" stop="20261231030000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Perry convoca Voight e sua equipe para ajuda-lo em um caso familiar. Enquanto isso, Lindsay luta para continuar sóbria e uma mulher do passado de Olinsky o procura.</desc>
+    <category lang="pt">Drama</category>
   </programme>
-  <programme start="20261231030000 +0000" stop="20261231035000 +0000" channel="universal-channel.br">
+  <programme start="20261231030000 +0000" stop="20261231035000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">O Departamento de Polícia vai atrás de um chefe de drogas, que está com um de seus membros sob sequestro.</desc>
+    <category lang="pt">Drama</category>
   </programme>
-  <programme start="20261231035000 +0000" stop="20261231044000 +0000" channel="universal-channel.br">
+  <programme start="20261231035000 +0000" stop="20261231044000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago P.D.</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Burgess e Roman encontram o corpo de um garoto de oito anos enquanto perseguem um criminoso.</desc>
+    <category lang="pt">Drama</category>
   </programme>
-  <programme start="20261231044000 +0000" stop="20261231053000 +0000" channel="universal-channel.br">
+  <programme start="20261231044000 +0000" stop="20261231053000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231053000 +0000" stop="20261231062000 +0000" channel="universal-channel.br">
+  <programme start="20261231053000 +0000" stop="20261231062000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231062000 +0000" stop="20261231071000 +0000" channel="universal-channel.br">
+  <programme start="20261231062000 +0000" stop="20261231071000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231071000 +0000" stop="20261231080500 +0000" channel="universal-channel.br">
+  <programme start="20261231071000 +0000" stop="20261231080500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231080500 +0000" stop="20261231090000 +0000" channel="universal-channel.br">
+  <programme start="20261231080500 +0000" stop="20261231090000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231090000 +0000" stop="20261231095500 +0000" channel="universal-channel.br">
+  <programme start="20261231090000 +0000" stop="20261231095500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231095500 +0000" stop="20261231104500 +0000" channel="universal-channel.br">
+  <programme start="20261231095500 +0000" stop="20261231104500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231104500 +0000" stop="20261231113500 +0000" channel="universal-channel.br">
+  <programme start="20261231104500 +0000" stop="20261231113500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231113500 +0000" stop="20261231122500 +0000" channel="universal-channel.br">
+  <programme start="20261231113500 +0000" stop="20261231122500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231122500 +0000" stop="20261231131500 +0000" channel="universal-channel.br">
+  <programme start="20261231122500 +0000" stop="20261231131500 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
+    <desc lang="pt">Quando uma estrela do esporte é assassinada, Shaw and Rilley acreditam que o atirador errou seu verdadeiro alvo.</desc>
+    <category lang="pt">Investigação</category>
   </programme>
-  <programme start="20261231131500 +0000" stop="20261231140500 +0000" channel="universal-channel.br">
+  <programme start="20261231131500 +0000" stop="20261231140500 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231140500 +0000" stop="20261231145500 +0000" channel="universal-channel.br">
+  <programme start="20261231140500 +0000" stop="20261231145500 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231145500 +0000" stop="20261231154500 +0000" channel="universal-channel.br">
+  <programme start="20261231145500 +0000" stop="20261231154500 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231154500 +0000" stop="20261231163500 +0000" channel="universal-channel.br">
+  <programme start="20261231154500 +0000" stop="20261231163500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231163500 +0000" stop="20261231172500 +0000" channel="universal-channel.br">
+  <programme start="20261231163500 +0000" stop="20261231172500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231172500 +0000" stop="20261231181500 +0000" channel="universal-channel.br">
+  <programme start="20261231172500 +0000" stop="20261231181500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231181500 +0000" stop="20261231190500 +0000" channel="universal-channel.br">
+  <programme start="20261231181500 +0000" stop="20261231190500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231190500 +0000" stop="20261231195500 +0000" channel="universal-channel.br">
+  <programme start="20261231190500 +0000" stop="20261231195500 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231195500 +0000" stop="20261231204500 +0000" channel="universal-channel.br">
+  <programme start="20261231195500 +0000" stop="20261231204500 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231204500 +0000" stop="20261231213500 +0000" channel="universal-channel.br">
+  <programme start="20261231204500 +0000" stop="20261231213500 +0000" channel="universal-tv.br">
     <title lang="pt">Law &amp; Order: Svu</title>
-    <category lang="pt">Séries</category>
   </programme>
-  <programme start="20261231213500 +0000" stop="20261231233000 +0000" channel="universal-channel.br">
+  <programme start="20261231213500 +0000" stop="20261231233000 +0000" channel="universal-tv.br">
     <title lang="pt">Saideira</title>
-    <category lang="pt">Filme</category>
+  </programme>
+  <programme start="20261231233000 +0000" stop="20270101013000 +0000" channel="universal-tv.br">
+    <title lang="pt">Quem Vai Ficar Com Mário?</title>
+    <desc lang="pt">Mario revela sua verdade à família, mas Vicente, seu irmão mais velho, arruína seus planos quando está prestes a falar diante de todos.</desc>
+    <category lang="pt">Comédia</category>
+  </programme>
+  <programme start="20270101013000 +0000" stop="20270101030000 +0000" channel="universal-tv.br">
+    <title lang="pt">Garota Da Moto</title>
+  </programme>
+  <programme start="20270101030000 +0000" stop="20270101035000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago P.D.</title>
+    <desc lang="pt">Um pai desesperado ameaça sequestrar um dos membros da Inteligência até que a equipe localize sua filha desaparecida.</desc>
+    <category lang="pt">Drama</category>
+  </programme>
+  <programme start="20270101035000 +0000" stop="20270101044000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago P.D.</title>
+    <desc lang="pt">Voight e Olinsky vão atrás de um criminoso que eles já haviam prendido antes.</desc>
+    <category lang="pt">Drama</category>
+  </programme>
+  <programme start="20270101044000 +0000" stop="20270101053000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Fire</title>
+  </programme>
+  <programme start="20270101053000 +0000" stop="20270101062000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Fire</title>
   </programme>
 </tv>
