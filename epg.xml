@@ -11,48 +11,6 @@
     <display-name lang="pt">TV Universal</display-name>
     <icon src="https://i.imgur.com/TIsk5zN.png" />
   </channel>
-  <programme start="20261230030000 +0000" stop="20261230040000 +0000" channel="sbt.br">
-    <title lang="pt">The Noite com Danilo Gentili</title>
-    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
-    <category lang="pt">Humor</category>
-  </programme>
-  <programme start="20261230031500 +0000" stop="20261230041500 +0000" channel="sbt.br">
-    <title lang="pt">The Noite com Danilo Gentili</title>
-    <desc lang="pt">O programa traz muitos entrevistados interessantes e alto índice de piadas por minuto, abordando os fatos mais e menos relevantes do dia.</desc>
-    <category lang="pt">Humor</category>
-  </programme>
-  <programme start="20261230040000 +0000" stop="20261230043000 +0000" channel="sbt.br">
-    <title lang="pt">Operação Mesquita</title>
-    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
-    <category lang="pt">Entrevista</category>
-  </programme>
-  <programme start="20261230041500 +0000" stop="20261230044500 +0000" channel="sbt.br">
-    <title lang="pt">Operação Mesquita</title>
-    <desc lang="pt">Operação Mesquita se propõe a descobrir o lado B dos famosos. E também de anônimos. O grande diferencial da atração é a ausência de estúdio: todo o programa é feito sobre rodas; os passantes fazem às vezes de auditório.</desc>
-    <category lang="pt">Entrevista</category>
-  </programme>
-  <programme start="20261230043000 +0000" stop="20261230051500 +0000" channel="sbt.br">
-    <title lang="pt">Notícias Impressionantes</title>
-    <desc lang="pt">O Notícias Impressionantes aborda os acontecimentos mais espetaculares do mundo e mostra as imagens mais impressionantes que você já viu.</desc>
-    <category lang="pt">Informativo</category>
-  </programme>
-  <programme start="20261230044500 +0000" stop="20261230090000 +0000" channel="sbt.br">
-    <title lang="pt">SBT Notícias</title>
-    <category lang="pt">Jornalismo</category>
-  </programme>
-  <programme start="20261230051500 +0000" stop="20261230090000 +0000" channel="sbt.br">
-    <title lang="pt">SBT Notícias</title>
-  </programme>
-  <programme start="20261230090000 +0000" stop="20261230100000 +0000" channel="sbt.br">
-    <title lang="pt">Se Liga Brasil</title>
-  </programme>
-  <programme start="20261230090000 +0000" stop="20261230113000 +0000" channel="sbt.br">
-    <title lang="pt">Se Liga Brasil</title>
-    <category lang="pt">Jornalismo</category>
-  </programme>
-  <programme start="20261230100000 +0000" stop="20261230113000 +0000" channel="sbt.br">
-    <title lang="pt">Se Liga Brasil</title>
-  </programme>
   <programme start="20261230113000 +0000" stop="20261230134500 +0000" channel="sbt.br">
     <title lang="pt">Primeiro Impacto</title>
     <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
@@ -281,34 +239,29 @@
   <programme start="20270101051500 +0000" stop="20270101090000 +0000" channel="sbt.br">
     <title lang="pt">SBT Notícias</title>
   </programme>
-  <programme start="20261230035000 +0000" stop="20261230044000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago P.D.</title>
-    <desc lang="pt">Benson tem viajado em Chicago para ajudar Voight e a inteligência com um caso de homicídio que é assustadoramente semelhante a um caso de Nova York há uma década.</desc>
-    <category lang="pt">Drama</category>
+  <programme start="20270101090000 +0000" stop="20270101100000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
   </programme>
-  <programme start="20261230044000 +0000" stop="20261230053000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Fire</title>
+  <programme start="20270101090000 +0000" stop="20270101113000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
+    <category lang="pt">Jornalismo</category>
   </programme>
-  <programme start="20261230053000 +0000" stop="20261230062000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Fire</title>
+  <programme start="20270101100000 +0000" stop="20270101113000 +0000" channel="sbt.br">
+    <title lang="pt">Se Liga Brasil</title>
   </programme>
-  <programme start="20261230062000 +0000" stop="20261230071000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Fire</title>
+  <programme start="20270101113000 +0000" stop="20270101134500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
-  <programme start="20261230071000 +0000" stop="20261230080500 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Fire</title>
+  <programme start="20270101113000 +0000" stop="20270101154500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <category lang="pt">Jornalismo</category>
   </programme>
-  <programme start="20261230080500 +0000" stop="20261230090000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Fire</title>
-  </programme>
-  <programme start="20261230090000 +0000" stop="20261230100000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Med</title>
-  </programme>
-  <programme start="20261230100000 +0000" stop="20261230110000 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Med</title>
-  </programme>
-  <programme start="20261230110000 +0000" stop="20261230115500 +0000" channel="universal-tv.br">
-    <title lang="pt">Chicago Med</title>
+  <programme start="20270101134500 +0000" stop="20270101154500 +0000" channel="sbt.br">
+    <title lang="pt">Primeiro Impacto</title>
+    <desc lang="pt">Um formato original da emissora americana Univision, o jornal abordará as principais pautas do Brasil e do mundo.</desc>
+    <category lang="pt">Informativo</category>
   </programme>
   <programme start="20261230115500 +0000" stop="20261230125000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Med</title>
@@ -468,5 +421,32 @@
   </programme>
   <programme start="20270101053000 +0000" stop="20270101062000 +0000" channel="universal-tv.br">
     <title lang="pt">Chicago Fire</title>
+  </programme>
+  <programme start="20270101062000 +0000" stop="20270101071000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Fire</title>
+  </programme>
+  <programme start="20270101071000 +0000" stop="20270101080500 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Fire</title>
+  </programme>
+  <programme start="20270101080500 +0000" stop="20270101090000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Fire</title>
+  </programme>
+  <programme start="20270101090000 +0000" stop="20270101100000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Med</title>
+  </programme>
+  <programme start="20270101100000 +0000" stop="20270101110000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Med</title>
+  </programme>
+  <programme start="20270101110000 +0000" stop="20270101115500 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Med</title>
+  </programme>
+  <programme start="20270101115500 +0000" stop="20270101125000 +0000" channel="universal-tv.br">
+    <title lang="pt">Chicago Med</title>
+  </programme>
+  <programme start="20270101125000 +0000" stop="20270101134000 +0000" channel="universal-tv.br">
+    <title lang="pt">Law &amp; Order</title>
+  </programme>
+  <programme start="20270101134000 +0000" stop="20270101143000 +0000" channel="universal-tv.br">
+    <title lang="pt">Law &amp; Order</title>
   </programme>
 </tv>
